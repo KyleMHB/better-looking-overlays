@@ -16,8 +16,9 @@ public static class GenDraw_DrawFieldEdges_Patch
     [HarmonyPriority(Priority.First)]
     public static bool Prefix(List<IntVec3> cells, Color color, float? altOffset, HashSet<IntVec3> ignoreBorderCells, int renderQueue)
     {
-        // The only caller passing these (substructure footprints) keeps vanilla's drawing.
-        if (altOffset.HasValue || ignoreBorderCells != null || cells == null)
+        // Debug overlays and other mods' opt-out scopes keep vanilla; the only caller passing
+        // altOffset or ignoreBorderCells (substructure footprints) does too.
+        if (VanillaOverlayOptOut.IsActive || altOffset.HasValue || ignoreBorderCells != null || cells == null)
         {
             return true;
         }
