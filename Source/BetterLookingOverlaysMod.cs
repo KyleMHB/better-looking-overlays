@@ -37,9 +37,39 @@ public class BetterLookingOverlaysMod : Mod
         Settings.overlayFill = FillSlider(listing, "BetterLookingOverlays_OverlayFill", Settings.overlayFill);
         Settings.areaFill = FillSlider(listing, "BetterLookingOverlays_AreaFill", Settings.areaFill);
 
+        LineStyleRows(listing);
         ZonePatterns.DoSettings(listing);
+        DoFloorLabelsRow(listing);
 
         listing.End();
+    }
+
+    // Zone borders bake their texture into the section meshes, so a changed style rebuilds them.
+    // Areas read the style each frame.
+    private static void LineStyleRows(Listing_Standard listing)
+    {
+        listing.Gap();
+        listing.Label("BetterLookingOverlays_LineStyle".Translate());
+        foreach (LineStyle style in System.Enum.GetValues(typeof(LineStyle)))
+        {
+            if (listing.RadioButton(("BetterLookingOverlays_LineStyle_" + style).Translate(), Settings.lineStyle == style)
+                && Settings.lineStyle != style)
+            {
+                Settings.lineStyle = style;
+                ZoneFill.RebuildZoneMeshes();
+            }
+        }
+    }
+
+    private static void DoFloorLabelsRow(Listing_Standard listing)
+    {
+        listing.CheckboxLabeled("BetterLookingOverlays_FloorLabels".Translate(), ref Settings.floorLabels,
+            "BetterLookingOverlays_FloorLabelsTip".Translate());
+        // Nothing is switched off automatically; the player decides.
+        if (ModsConfig.IsActive("falconne.LabelsOnFloor"))
+        {
+            listing.Label("BetterLookingOverlays_FloorLabelsConflict".Translate());
+        }
     }
 
     private static float FillSlider(Listing_Standard listing, string key, float value)

@@ -16,4 +16,12 @@
   <BetterLookingOverlays_ZoneType_Stockpile>Stockpile zone</BetterLookingOverlays_ZoneType_Stockpile>
   <BetterLookingOverlays_ZoneType_Dumping>Dumping stockpile zone</BetterLookingOverlays_ZoneType_Dumping>
   <BetterLookingOverlays_ZoneType_Fishing>Fishing zone</BetterLookingOverlays_ZoneType_Fishing>
+  <BetterLookingOverlays_LineStyle>Line style (zones and areas)</BetterLookingOverlays_LineStyle>
+  <BetterLookingOverlays_LineStyle_Solid>Solid</BetterLookingOverlays_LineStyle_Solid>
+  <BetterLookingOverlays_LineStyle_Dashed>Dashed</BetterLookingOverlays_LineStyle_Dashed>
+  <BetterLookingOverlays_LineStyle_LongDash>Long dash</BetterLookingOverlays_LineStyle_LongDash>
+  <BetterLookingOverlays_LineStyle_Dotted>Dotted</BetterLookingOverlays_LineStyle_Dotted>
+  <BetterLookingOverlays_FloorLabels>Zone names on the floor</BetterLookingOverlays_FloorLabels>
+  <BetterLookingOverlays_FloorLabelsTip>Draws each zone's name at its top-left cell. The names fade out as you zoom out.</BetterLookingOverlays_FloorLabelsTip>
+  <BetterLookingOverlays_FloorLabelsConflict>Labels on Floor is also loaded and draws its own zone names. Turn off one of the two to avoid doubled labels.</BetterLookingOverlays_FloorLabelsConflict>
 </LanguageData>

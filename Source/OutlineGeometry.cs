@@ -13,6 +13,9 @@ public abstract class CellShape
 // Builds the outline as one mitred trapezoid per open cell side. Each corner's shape depends only on the
 // 2x2 neighbourhood, so there is no loop tracing, section seams match, and neighbouring trapezoids share
 // their mitre diagonals exactly, so translucent strips never overlap and double up.
+// Per-side U layout (line patterns and, after them, rounded corners rely on it): on every open side U runs 0 at
+// corner A to 1 at corner B, whatever the cell. So a pattern depends only on the cell and matches across section
+// seams, and U is exactly 0 and 1 at the cell corners, so patterns centre on the corners and stay closed there.
 // The strip sits inside the shape: from the cell edge (V = 0) inward by `depth` (V = 1).
 public static class OutlineGeometry
 {
