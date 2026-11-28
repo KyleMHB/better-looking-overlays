@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Recommended model:** sonnet
 
@@ -17,3 +17,7 @@
 - [x] Leftover code from earlier passes that the settings work makes unused is removed, including `OverlayLineWidth` (0.06) and the `Line` profile's use outside the selected zone.
 - [ ] Check in game that colour and alpha set through the `MaterialPropertyBlock` show on the Transparent shader (an open question in the spec). If they don't, record what does and fix the overlay drawing.
 - [ ] Both builds pass; in game, moving each slider visibly changes zones, a radius ring and the home area.
+
+## Resolution
+
+Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.

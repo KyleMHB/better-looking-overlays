@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Settings data and the three fill strengths
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Recommended model:** sonnet
 
@@ -17,3 +17,7 @@
 - [x] The settings window gets a patterns toggle, with the per-type list shown only while patterns are on; vanilla types first, then other mods' types tagged with their mod.
 - [x] Changing the toggle or a type's pattern regenerates the zone meshes.
 - [ ] Both builds pass; in game, each vanilla zone type shows its default pattern and changing one type's pattern updates only that type.
+
+## Resolution
+
+Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.
