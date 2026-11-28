@@ -37,7 +37,20 @@ public class BetterLookingOverlaysMod : Mod
         Settings.overlayFill = FillSlider(listing, "BetterLookingOverlays_OverlayFill", Settings.overlayFill);
         Settings.areaFill = FillSlider(listing, "BetterLookingOverlays_AreaFill", Settings.areaFill);
 
+        DoFloorLabelsRow(listing);
+
         listing.End();
+    }
+
+    private static void DoFloorLabelsRow(Listing_Standard listing)
+    {
+        listing.CheckboxLabeled("BetterLookingOverlays_FloorLabels".Translate(), ref Settings.floorLabels,
+            "BetterLookingOverlays_FloorLabelsTip".Translate());
+        // Nothing is switched off automatically; the player decides.
+        if (ModsConfig.IsActive("falconne.LabelsOnFloor"))
+        {
+            listing.Label("BetterLookingOverlays_FloorLabelsConflict".Translate());
+        }
     }
 
     private static float FillSlider(Listing_Standard listing, string key, float value)
