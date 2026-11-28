@@ -72,6 +72,7 @@ public static class Zone_AddCell_Patch
     public static void Postfix(Zone __instance, IntVec3 c)
     {
         __instance.Map?.mapDrawer.MapMeshDirty(c, MapMeshFlagDefOf.Zone, true, false);
+        FloorLabels.Invalidate(__instance);
     }
 }
 
@@ -82,5 +83,6 @@ public static class Zone_RemoveCell_Patch
     public static void Prefix(Zone __instance, IntVec3 c)
     {
         __instance.Map?.mapDrawer.MapMeshDirty(c, MapMeshFlagDefOf.Zone, true, false);
+        FloorLabels.Invalidate(__instance);
     }
 }
