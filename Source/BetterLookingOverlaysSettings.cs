@@ -28,10 +28,13 @@ public class BetterLookingOverlaysSettings : ModSettings
     public float areaFill = DefaultAreaFill;
 
     public LineStyle lineStyle = LineStyle.Solid;
+    // Zone names drawn at each zone's top-left cell; off until the player asks.
+    public bool floorLabels;
 
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref floorLabels, "floorLabels", false);
         Scribe_Values.Look(ref zoneFill, "zoneFill", DefaultZoneFill);
         Scribe_Values.Look(ref overlayFill, "overlayFill", DefaultOverlayFill);
         Scribe_Values.Look(ref areaFill, "areaFill", DefaultAreaFill);
