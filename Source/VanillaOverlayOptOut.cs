@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using Verse;
+
+namespace BetterLookingOverlays;
+
+/// <summary>
+/// Lets code keep vanilla's soft edge strips for the field-edge overlays it draws. While any scope is open,
+/// <c>GenDraw.DrawFieldEdges</c> is left to vanilla (and to any other mod patching it).
+/// Other mods can call this without a compile-time reference, for example through reflection on
+/// <c>BetterLookingOverlays.VanillaOverlayOptOut.Begin</c>, and must dispose the scope on the same thread.
+/// </summary>
+public static class VanillaOverlayOptOut
+{
+    private static int depth;
+
+    /// <summary>True while at least one scope is open.</summary>
+    public static bool IsActive => depth > 0;
+
+    /// <summary>
+    /// Opens a scope. Wrap the drawing calls in <c>using (VanillaOverlayOptOut.Begin()) { ... }</c> so the
+    /// scope is closed even when the drawing throws. Scopes nest.
+    /// </summary>
+    public static Scope Begin()
+    {
+        depth++;
+        return new Scope(true);
+    }
+
+    public readonly struct Scope : IDisposable
+    {
+        private readonly bool open;
+
+        internal Scope(bool open)
+        {
+            this.open = open;
+        }
+
+        public void Dispose()
+        {
+            if (open && depth > 0)
+            {
+                depth--;
+            }
+        }
+    }
+
+    internal static void Enter() => depth++;
+
+    internal static void Exit()
+    {
+        if (depth > 0)
+        {
+            depth--;
+        }
+    }
+}
+
+// The five debug overlays that go through DrawFieldEdges keep vanilla's strips. They are patched by name
+// so a method missing from one game version is skipped instead of failing the whole patch set.
+[HarmonyPatch]
+public static class DebugOverlays_KeepVanilla_Patch
+{
+    private static readonly (string type, string method)[] Targets =
+    {
+        ("Verse.Region", "DebugDraw"),
+        ("Verse.Region", "DebugDrawMouseover"),
+        ("Verse.GenSight", "DebugDrawFOVSymmetry_Update"),
+        ("Verse.AI.PawnDuty", "DrawDebug"),
+        ("RimWorld.CompGrowsFleshmassTendrils", "DrawDebug"),
+    };
+
+    public static IEnumerable<MethodBase> TargetMethods()
+    {
+        foreach ((string typeName, string methodName) in Targets)
+        {
+            Type type = AccessTools.TypeByName(typeName);
+            if (type == null)
+            {
+                continue;
+            }
+            foreach (MethodInfo method in AccessTools.GetDeclaredMethods(type).Where(m => m.Name == methodName && !m.IsAbstract))
+            {
+                yield return method;
+            }
+        }
+    }
+
+    [HarmonyPriority(Priority.First)]
+    public static void Prefix(ref bool __state)
+    {
+        VanillaOverlayOptOut.Enter();
+        __state = true;
+    }
+
+    // A finalizer runs even when the draw method throws; __state keeps the count right if another
+    // mod's prefix skipped ours.
+    public static void Finalizer(bool __state)
+    {
+        if (__state)
+        {
+            VanillaOverlayOptOut.Exit();
+        }
+    }
+}
