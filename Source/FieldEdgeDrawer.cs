@@ -11,7 +11,7 @@ public static class FieldEdgeDrawer
 {
     private const int MaxCachedMeshes = 64;
 
-    private struct ShapeKey : System.IEquatable<ShapeKey>
+    internal struct ShapeKey : System.IEquatable<ShapeKey>
     {
         public ulong sum;
         public ulong xor;
@@ -30,6 +30,18 @@ public static class FieldEdgeDrawer
         public override int GetHashCode() => (sum ^ (xor * 31UL)).GetHashCode() ^ count ^ (mapOrigin * 7919);
     }
 
+    // A caller that knows when its cell set changes keeps one of these, so a frame with no change skips the
+    // per-cell hash: it holds the shape key and origin of the last draw, valid for one caller-chosen version.
+    // Rings share a handle across centres; the caller moves minX and minZ.
+    public sealed class ShapeHandle
+    {
+        internal ShapeKey shape;
+        internal bool valid;
+        internal int version;
+        public int minX;
+        public int minZ;
+    }
+
     private class Entry
     {
         public Mesh mesh;
@@ -44,10 +56,32 @@ public static class FieldEdgeDrawer
     private static readonly List<int> tris = new List<int>();
     private static readonly ListShape listShape = new ListShape();
 
+    // Draws the handle's last shape from the cache without touching the cells. False when it cannot (never drawn,
+    // the version moved on, the entry was evicted, or the fill is not built yet); the caller then passes the cells to Draw.
+    public static bool TryDrawCached(ShapeHandle handle, int version, Color color, float depth, Texture2D texture, float y,
+        int renderQueue, float fillAlpha = 0f, float cornerRadius = 0f)
+    {
+        if (handle == null || !handle.valid || handle.version != version)
+        {
+            return false;
+        }
+        ShapeKey key = handle.shape;
+        key.depth = depth;
+        key.radius = cornerRadius;
+        if (!cache.TryGetValue(key, out Entry entry) || (fillAlpha > 0f && !entry.fillBuilt))
+        {
+            return false;
+        }
+        entry.lastUsedFrame = Time.frameCount;
+        DrawEntry(entry, handle.minX, handle.minZ, color, texture, y, renderQueue, fillAlpha);
+        return true;
+    }
+
     // fillAlpha > 0 also tints every cell in the set, scaled by the caller's own alpha.
     // cornerRadius > 0 rounds the convex corners of the outline and the fill.
+    // handle remembers the shape for TryDrawCached at this version.
     public static void Draw(List<IntVec3> cells, Map map, Color color, float depth, Texture2D texture, float y, int renderQueue,
-        float fillAlpha = 0f, float cornerRadius = 0f)
+        float fillAlpha = 0f, float cornerRadius = 0f, ShapeHandle handle = null, int version = 0)
     {
         int count = cells.Count;
         if (count == 0)
@@ -78,7 +112,15 @@ public static class FieldEdgeDrawer
             key.mapOrigin = minX * 100003 + minZ + 1;
         }
 
-        int frame = Time.frameCount;
+        if (handle != null)
+        {
+            handle.shape = key;
+            handle.valid = true;
+            handle.version = version;
+            handle.minX = minX;
+            handle.minZ = minZ;
+        }
+
         if (!cache.TryGetValue(key, out Entry entry))
         {
             entry = new Entry { mesh = Build(cells, map, minX, minZ, maxX, maxZ, depth, cornerRadius) };
@@ -88,31 +130,31 @@ public static class FieldEdgeDrawer
             }
             cache[key] = entry;
         }
-        entry.lastUsedFrame = frame;
-        if (entry.mesh == null)
+        entry.lastUsedFrame = Time.frameCount;
+        if (fillAlpha > 0f && !entry.fillBuilt)
         {
-            return;
+            entry.fill = BuildFill(cells, map, minX, minZ, maxX, maxZ, cornerRadius);
+            entry.fillBuilt = true;
         }
+        DrawEntry(entry, minX, minZ, color, texture, y, renderQueue, fillAlpha);
+    }
 
+    // The outline mesh is null when the set has no open side (a home area over the whole map), but the fill still draws.
+    private static void DrawEntry(Entry entry, int minX, int minZ, Color color, Texture2D texture, float y, int renderQueue, float fillAlpha)
+    {
         Matrix4x4 matrix = Matrix4x4.TRS(new Vector3(minX, y, minZ), Quaternion.identity, Vector3.one);
-        if (fillAlpha > 0f)
+        if (fillAlpha > 0f && entry.fill != null)
         {
-            if (!entry.fillBuilt)
-            {
-                entry.fill = BuildFill(cells, map, minX, minZ, maxX, maxZ, cornerRadius);
-                entry.fillBuilt = true;
-            }
-            if (entry.fill != null)
-            {
-                Color fillColor = color;
-                fillColor.a *= fillAlpha;
-                Material fillMaterial = MaterialPool.MatFrom(BaseContent.WhiteTex, ShaderDatabase.Transparent, Quantise(fillColor), renderQueue);
-                Graphics.DrawMesh(entry.fill, matrix, fillMaterial, 0);
-            }
+            Color fillColor = color;
+            fillColor.a *= fillAlpha;
+            Material fillMaterial = MaterialPool.MatFrom(BaseContent.WhiteTex, ShaderDatabase.Transparent, Quantise(fillColor), renderQueue);
+            Graphics.DrawMesh(entry.fill, matrix, fillMaterial, 0);
         }
-
-        Material material = MaterialPool.MatFrom(texture, ShaderDatabase.Transparent, Quantise(color), renderQueue);
-        Graphics.DrawMesh(entry.mesh, matrix, material, 0);
+        if (entry.mesh != null)
+        {
+            Material material = MaterialPool.MatFrom(texture, ShaderDatabase.Transparent, Quantise(color), renderQueue);
+            Graphics.DrawMesh(entry.mesh, matrix, material, 0);
+        }
     }
 
     // One quad per cell, relative to the bounding-box origin like the outline.

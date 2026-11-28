@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <BetterLookingOverlays_SettingsCategory>Better Looking Overlays</BetterLookingOverlays_SettingsCategory>
-  <BetterLookingOverlays_ZoneFill>Zone fill</BetterLookingOverlays_ZoneFill>
-  <BetterLookingOverlays_OverlayFill>Other overlay fill</BetterLookingOverlays_OverlayFill>
-  <BetterLookingOverlays_AreaFill>Area fill</BetterLookingOverlays_AreaFill>
+  <BetterLookingOverlays_ZoneFill>Zone fill: {0}%</BetterLookingOverlays_ZoneFill>
+  <BetterLookingOverlays_OverlayFill>Other overlay fill: {0}%</BetterLookingOverlays_OverlayFill>
+  <BetterLookingOverlays_AreaFill>Area fill: {0}%</BetterLookingOverlays_AreaFill>
+  <BetterLookingOverlays_ZoneTypeWithMod>{0} ({1})</BetterLookingOverlays_ZoneTypeWithMod>
   <BetterLookingOverlays_FillPatterns>Fill patterns</BetterLookingOverlays_FillPatterns>
   <BetterLookingOverlays_FillPatternsTip>Draw a pattern in each zone type's fill. Choose the pattern for each type below.</BetterLookingOverlays_FillPatternsTip>
   <BetterLookingOverlays_Pattern_None>None</BetterLookingOverlays_Pattern_None>

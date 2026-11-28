@@ -21,6 +21,9 @@ public static class AreaOutlines
         public readonly List<IntVec3> cells = new List<IntVec3>();
         public bool built;
         public int lastDrawnFrame = -1;
+        // Bumped whenever the cells are re-read, so the shape handle knows its hash is stale.
+        public int version;
+        public readonly FieldEdgeDrawer.ShapeHandle handle = new FieldEdgeDrawer.ShapeHandle();
     }
 
     private static readonly ConditionalWeakTable<Area, State> states = new ConditionalWeakTable<Area, State>();
@@ -42,17 +45,25 @@ public static class AreaOutlines
             state.cells.Clear();
             state.cells.AddRange(area.ActiveCells);
             state.built = true;
+            state.version++;
             if (drawer != null)
             {
                 dirtyRef(drawer) = false;
             }
         }
 
-        FieldEdgeDrawer.Draw(state.cells, area.Map, OverlayTextures.Mute(area.Color),
-            OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
-            OverlayTextures.ZoneBorderFor(BetterLookingOverlaysMod.Settings.lineStyle),
-            AltitudeLayer.MapDataOverlay.AltitudeFor(), RenderQueue, BetterLookingOverlaysMod.Settings.areaFill,
-            BetterLookingOverlaysMod.Settings.ZoneCornerRadius);
+        // Unchanged cells draw from the cached meshes without hashing them (a map-sized home area has ~90k).
+        BetterLookingOverlaysSettings settings = BetterLookingOverlaysMod.Settings;
+        Color color = OverlayTextures.Mute(area.Color);
+        float depth = OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth;
+        Texture2D texture = OverlayTextures.ZoneBorderFor(settings.lineStyle);
+        float y = AltitudeLayer.MapDataOverlay.AltitudeFor();
+        if (!FieldEdgeDrawer.TryDrawCached(state.handle, state.version, color, depth, texture, y, RenderQueue,
+                settings.areaFill, settings.ZoneCornerRadius))
+        {
+            FieldEdgeDrawer.Draw(state.cells, area.Map, color, depth, texture, y, RenderQueue, settings.areaFill,
+                settings.ZoneCornerRadius, state.handle, state.version);
+        }
     }
 
     // Vanilla's area render queue.

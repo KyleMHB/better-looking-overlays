@@ -56,6 +56,13 @@ public static class OverlayTextures
         return muted;
     }
 
+    // The selected zone's line: its muted colour at full strength, lightened.
+    public static Color SelectedLineColor(Color zoneColor)
+    {
+        zoneColor.a = 1f;
+        return Color.Lerp(Mute(zoneColor), Color.white, 0.3f);
+    }
+
     // Selected zones: a solid line with a soft inner edge.
     public const float SelectedZoneWidth = 0.08f;
     public static readonly Texture2D Line = MakeProfile(0.7f, 1f, 0f, LineStyle.Solid);
