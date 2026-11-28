@@ -21,6 +21,19 @@ public static class ZoneFill
         return material;
     }
 
+    // Rebuilds every zone mesh, for settings baked into them at generation (the border line style).
+    public static void RebuildZoneMeshes()
+    {
+        if (Current.ProgramState != ProgramState.Playing)
+        {
+            return;
+        }
+        foreach (Map map in Find.Maps)
+        {
+            map.mapDrawer.WholeMapChanged(MapMeshFlagDefOf.Zone);
+        }
+    }
+
     // Zones cache their material, so a changed fill needs it dropped and the zone meshes rebuilt.
     public static void Apply()
     {

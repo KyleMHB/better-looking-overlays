@@ -62,7 +62,7 @@ public class SectionLayer_ZoneBorders : SectionLayer
         Color color = zone.color;
         color.a = 1f;
         color = OverlayTextures.Mute(color);
-        return MaterialPool.MatFrom(OverlayTextures.ZoneBorderGlow, ShaderDatabase.Transparent, color, RenderQueue);
+        return MaterialPool.MatFrom(OverlayTextures.ZoneBorderFor(BetterLookingOverlaysMod.Settings.lineStyle), ShaderDatabase.Transparent, color, RenderQueue);
     }
 
     private class ZoneShape : CellShape
