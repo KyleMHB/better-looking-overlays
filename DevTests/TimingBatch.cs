@@ -76,7 +76,10 @@ public sealed class TimingBatch : Batch
             Action frame = () => { foreach (IntVec3 c in centres) GenDraw.DrawRadiusRing(c, 29.9f); };
             frame();
             var rings = ctx.Begin("perf.mortar-rings");
-            var ringCost = PerfTiming.PatchCost(edges, frame, calls: 30);
+            // Rings have their own prefix on DrawRadiusRing, so vanilla's cost is that method unpatched.
+            var ringMethod = AccessTools.Method(typeof(GenDraw), nameof(GenDraw.DrawRadiusRing),
+                new[] { typeof(IntVec3), typeof(float), typeof(Color), typeof(Func<IntVec3, bool>) });
+            var ringCost = PerfTiming.PatchCost(ringMethod, frame, calls: 30);
             ringCost.Report(rings, 1, "20 selected mortars' radius rings drawn in one frame");
             rings.Expect("patchedMsPerFrame", "< " + RingsBudgetMs)
                 .Check(ringCost.PatchedMsPerCall < RingsBudgetMs, $"20 rings cost {ringCost.PatchedMsPerCall:0.000} ms per frame, budget {RingsBudgetMs} ms"); // not translated
