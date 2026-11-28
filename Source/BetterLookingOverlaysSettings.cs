@@ -3,10 +3,26 @@ using Verse;
 namespace BetterLookingOverlays;
 
 // Global settings, saved by the game's mod settings file. Each option joins as one field and one Scribe line.
+// Fills are stored as 0..1 alpha. Scribe omits a value equal to its default, so the defaults here
+// must stay what they were when the file was written.
 public class BetterLookingOverlaysSettings : ModSettings
 {
+    // Vanilla's zone fill is 9%.
+    public const float DefaultZoneFill = 0.09f;
+    // Other overlays get the zone look with the same strength.
+    public const float DefaultOverlayFill = 0.09f;
+    // Areas overlap each other and zones, so they need more fill to tell apart (vanilla uses 33%).
+    public const float DefaultAreaFill = 0.2f;
+
+    public float zoneFill = DefaultZoneFill;
+    public float overlayFill = DefaultOverlayFill;
+    public float areaFill = DefaultAreaFill;
+
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref zoneFill, "zoneFill", DefaultZoneFill);
+        Scribe_Values.Look(ref overlayFill, "overlayFill", DefaultOverlayFill);
+        Scribe_Values.Look(ref areaFill, "areaFill", DefaultAreaFill);
     }
 }

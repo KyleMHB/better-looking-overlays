@@ -1,4 +1,5 @@
 using HarmonyLib;
+using UnityEngine;
 using Verse;
 
 namespace BetterLookingOverlays;
@@ -6,6 +7,8 @@ namespace BetterLookingOverlays;
 public class BetterLookingOverlaysMod : Mod
 {
     public const string HarmonyId = "kylemhb.betterlookingoverlays";
+
+    private const float MaxFill = 0.6f;
 
     public static BetterLookingOverlaysSettings Settings { get; private set; }
 
@@ -15,5 +18,32 @@ public class BetterLookingOverlaysMod : Mod
         new Harmony(HarmonyId).PatchAll(typeof(BetterLookingOverlaysMod).Assembly);
     }
 
-    // The settings window arrives with the first look settings (border width, glow, fill), so there is no SettingsCategory yet.
+    public override string SettingsCategory() => "BetterLookingOverlays_SettingsCategory".Translate();
+
+    // Temporary plain window; the final layout replaces it.
+    public override void DoSettingsWindowContents(Rect inRect)
+    {
+        Listing_Standard listing = new Listing_Standard();
+        listing.Begin(inRect);
+
+        float zone = FillSlider(listing, "BetterLookingOverlays_ZoneFill", Settings.zoneFill);
+        if (zone != Settings.zoneFill)
+        {
+            Settings.zoneFill = zone;
+            ZoneFill.Apply();
+        }
+
+        // Fills are read when drawing, so these two need nothing rebuilt.
+        Settings.overlayFill = FillSlider(listing, "BetterLookingOverlays_OverlayFill", Settings.overlayFill);
+        Settings.areaFill = FillSlider(listing, "BetterLookingOverlays_AreaFill", Settings.areaFill);
+
+        listing.End();
+    }
+
+    private static float FillSlider(Listing_Standard listing, string key, float value)
+    {
+        listing.Label(key.Translate() + ": " + Mathf.RoundToInt(value * 100f) + "%");
+        // Whole percents, so the label and the stored value agree.
+        return Mathf.Round(listing.Slider(value, 0f, MaxFill) * 100f) / 100f;
+    }
 }
