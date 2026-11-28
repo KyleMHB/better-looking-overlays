@@ -49,7 +49,8 @@ public static class AreaOutlines
         }
 
         FieldEdgeDrawer.Draw(state.cells, area.Map, OverlayTextures.Mute(area.Color),
-            OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth, OverlayTextures.ZoneBorderGlow,
+            OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
+            OverlayTextures.ZoneBorderFor(BetterLookingOverlaysMod.Settings.lineStyle),
             AltitudeLayer.MapDataOverlay.AltitudeFor(), RenderQueue, BetterLookingOverlaysMod.Settings.areaFill);
     }
 

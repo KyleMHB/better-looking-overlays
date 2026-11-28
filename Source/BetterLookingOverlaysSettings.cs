@@ -5,6 +5,15 @@ namespace BetterLookingOverlays;
 // Global settings, saved by the game's mod settings file. Each option joins as one field and one Scribe line.
 // Fills are stored as 0..1 alpha. Scribe omits a value equal to its default, so the defaults here
 // must stay what they were when the file was written.
+// The border line pattern of zones and areas. Saved by name, so keep the names.
+public enum LineStyle
+{
+    Solid,
+    Dashed,
+    LongDash,
+    Dotted,
+}
+
 public class BetterLookingOverlaysSettings : ModSettings
 {
     // Vanilla's zone fill is 9%.
@@ -18,6 +27,10 @@ public class BetterLookingOverlaysSettings : ModSettings
     public float overlayFill = DefaultOverlayFill;
     public float areaFill = DefaultAreaFill;
 
+    public LineStyle lineStyle = LineStyle.Solid;
+    // Zone names drawn at each zone's top-left cell; off until the player asks.
+    public bool floorLabels;
+
     // Fill patterns: off by default. Choices are pattern names keyed by zone class full name; a missing key means the type's default.
     public bool fillPatterns;
     public System.Collections.Generic.Dictionary<string, string> zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
@@ -25,6 +38,7 @@ public class BetterLookingOverlaysSettings : ModSettings
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref floorLabels, "floorLabels", false);
         Scribe_Values.Look(ref fillPatterns, "fillPatterns", false);
         Scribe_Collections.Look(ref zonePatterns, "zonePatterns", LookMode.Value, LookMode.Value);
         if (Scribe.mode == LoadSaveMode.PostLoadInit && zonePatterns == null)
@@ -34,5 +48,6 @@ public class BetterLookingOverlaysSettings : ModSettings
         Scribe_Values.Look(ref zoneFill, "zoneFill", DefaultZoneFill);
         Scribe_Values.Look(ref overlayFill, "overlayFill", DefaultOverlayFill);
         Scribe_Values.Look(ref areaFill, "areaFill", DefaultAreaFill);
+        Scribe_Values.Look(ref lineStyle, "lineStyle", LineStyle.Solid);
     }
 }
