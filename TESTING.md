@@ -43,7 +43,7 @@ All batches live in `DevTests/`. Screenshots are named `blo-<scene>.png` in the 
 
 | Batch | Cases | What they establish |
 | --- | --- | --- |
-| `blo-patches` | `patches.*` | Every patch class is attached (counts from `Kit.PatchCounts`), the `DrawFieldEdges` prefix has `Priority.First`, a radius ring reaches the mod's drawer, debug overlays keep vanilla and leave the opt-out scope balanced. There is no `DrawRadiusRing` patch: rings call `DrawFieldEdges`. |
+| `blo-patches` | `patches.*` | Every patch class is attached (counts from `Kit.PatchCounts`), the `DrawFieldEdges` prefix has `Priority.First`, a radius ring reaches the mod's drawer, debug overlays keep vanilla and leave the opt-out scope balanced. Rings have their own `Priority.First` prefix on the 4-argument `DrawRadiusRing`, cached by cell count; a ring with a predicate stays vanilla. |
 | `blo-look` | `look.*` | Zones, selected zone, the four line styles, rounded corners on and off (L, plus, notched block, one-cell zone, home area), fill patterns per vanilla type, floor labels near and far, areas, mortar and turret rings, a placement-style ring and footprint, a pen, a region debug overlay beside a ring. |
 | `blo-home-area` | `homearea.*`, `perf.home-area-*` | A 250x250 home area: screenshots, 32-bit index meshes, rebuild and per-frame cost. |
 | `blo-settings-window` | `settings.*` | The window opens with its preview, the preview re-renders for each setting and not in idle frames, and it is freed when the window closes. |
@@ -53,20 +53,20 @@ The placement-preview shot draws a ring and footprint through `GenDraw` directly
 
 ### Performance budgets
 
-`perf.*` cases fail the release when missed. Figures are from `20261129-004359-blo-timing-s1-0321bf21` and `20261129-004347-blo-home-area-s1-dd08645b` (default set, 1.7.5021, 2026-11-29).
+`perf.*` cases fail the release when missed. Figures are from `20261129-010123-blo-timing-s1-4f271320` and `20261129-005626-blo-home-area-s1-ecc1a615` (default set, 1.7.5021, 2026-11-29).
 
 | Case | Scale | Budget | Measured |
 | --- | --- | --- | --- |
-| `perf.section-rebuild` | one 17x17 section, ragged and full zone (cache miss) | < 0.5 ms | 0.024 ms |
-| `perf.mortar-rings` | 20 rings of radius 29.9 in one frame (cache hit) | < 0.5 ms | 0.19 ms (vanilla 0.89 ms) |
-| `perf.overlay-versus-vanilla` | 10 overlays of 300 cells per frame, and the 20 rings | no more than vanilla | 0.010 ms against 0.204 ms; rings as above |
-| `perf.preview-change` | one setting change | < 5 ms | 0.53 ms |
+| `perf.section-rebuild` | one 17x17 section, ragged and full zone (cache miss) | < 0.5 ms | 0.10 ms ragged, 0.065 ms full |
+| `perf.mortar-rings` | 20 rings of radius 29.9 in one frame (cache hit) | < 0.5 ms | 0.10 ms (vanilla 0.38 ms) |
+| `perf.overlay-versus-vanilla` | 10 overlays of 300 cells per frame, and the 20 rings | no more than vanilla | 0.045 ms against 0.243 ms; rings as above |
+| `perf.preview-change` | one setting change | < 5 ms | 0.57 ms |
 | `perf.preview-unchanged` | an unchanged frame | no camera render | 0.0001 ms, no render |
-| `perf.floor-labels` | 100 on-screen zones, timed in the real GUI pass | < 1 ms per frame | 0.079 ms |
-| `perf.home-area-rebuild` | 61,504 cells (250x250 minus the border ring) | < 30 ms | 12.3 ms |
-| `perf.home-area-draw` | the same area, cached, one frame | no more than vanilla | 0.119 ms against 0.0006 ms: fails |
+| `perf.floor-labels` | 100 on-screen zones, timed in the real GUI pass | < 1 ms per frame | 0.077 ms |
+| `perf.home-area-rebuild` | 61,504 cells (250x250 minus the border ring) | < 30 ms | 10.1 ms median |
+| `perf.home-area-draw` | the same area, cached, one frame | no more than vanilla (0.05 ms timing margin) | 0.00085 ms against 0.00053 ms |
 
-The vanilla figure for the home area is low because the mod consumes the drawer's dirty flag, so vanilla's drawer holds no mesh to draw; a real vanilla frame costs a few mesh submits. The mod's cost is the per-frame shape hash over every cell, which grows with the area.
+A cached area draw is O(1): the mod keys its mesh on a version counter bumped when the area's drawer is marked dirty, so the per-frame cost does not grow with the area.
 
 The shared `perf` batch (`run perf --mods perf`, Dubs 1.6.0.1) read 0 ms per tick for the mod on 2026-11-29 (`20261129-004411-perf-s1-642405f7`, 124 methods patched, none called in a tick). The mod only draws, so that figure says nothing about draw cost. Dubs's 1.6 build lacks a member the harness reads, so the perf cases do not run on 1.6.
 

@@ -74,13 +74,14 @@ public sealed class PatchesBatch : Batch
             edgeCase.Conclude();
         }
 
-        // ---- DrawRadiusRing: the spec lists a patch, the mod ships none because the ring calls DrawFieldEdges. ------------
+        // ---- DrawRadiusRing: our own Priority.First prefix on the 4-argument overload draws the ring. --------------------
         var ring = ctx.Begin("patches.radius-ring-reaches-the-prefix");
-        var drawRing = AccessTools.Method(typeof(GenDraw), nameof(GenDraw.DrawRadiusRing), new[] { typeof(IntVec3), typeof(float) });
-        var ringInfo = Harmony.GetPatchInfo(drawRing);
-        bool ours = ringInfo != null && ringInfo.Prefixes.Concat(ringInfo.Postfixes).Concat(ringInfo.Transpilers).Any(p => p.owner == Owner);
-        ring.Observe("ownPatchOnDrawRadiusRing", ours);
-        ring.Step(!ours, "the mod has no patch of its own on GenDraw.DrawRadiusRing (rings reach the field-edge prefix)");
+        var drawRing = AccessTools.Method(typeof(GenDraw), nameof(GenDraw.DrawRadiusRing),
+            new[] { typeof(IntVec3), typeof(float), typeof(Color), typeof(Func<IntVec3, bool>) });
+        var ringFirst = Harmony.GetPatchInfo(drawRing)?.Prefixes.OrderByDescending(p => p.priority).ThenBy(p => p.index).FirstOrDefault();
+        ring.Observe("firstRingPrefixOwner", ringFirst?.owner ?? "none").Observe("firstRingPrefixPriority", ringFirst?.priority ?? -1);
+        ring.Step(ringFirst != null && ringFirst.owner == Owner && ringFirst.priority == Priority.First,
+            "our Priority.First prefix on the 4-argument GenDraw.DrawRadiusRing runs before every other mod's"); // not translated
         OverlayProbe.ClearCache();
         // A ring radius no other case uses, so a cache entry used this frame can only come from this call.
         GenDraw.DrawRadiusRing(map.Center, 7.9f);
