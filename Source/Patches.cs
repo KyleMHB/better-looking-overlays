@@ -42,7 +42,7 @@ public static class GenDraw_DrawFieldEdges_Patch
         float y = AltitudeLayer.MetaOverlays.AltitudeFor() + Rand.ValueSeeded(color.ToOpaque().GetHashCode()) * Altitudes.AltInc / 10f;
         // Same look as an unselected zone: border, inward glow and a faint fill.
         FieldEdgeDrawer.Draw(cells, map, OverlayTextures.Mute(color), OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
-            OverlayTextures.ZoneBorderGlow, y, renderQueue, OverlayTextures.OverlayFillAlpha);
+            OverlayTextures.ZoneBorderGlow, y, renderQueue, BetterLookingOverlaysMod.Settings.overlayFill);
         return false;
     }
 }

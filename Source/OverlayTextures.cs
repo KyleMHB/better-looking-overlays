@@ -21,15 +21,8 @@ public static class OverlayTextures
         return muted;
     }
 
-    // Other overlays get the zone look too, with vanilla's zone fill strength.
-    public const float OverlayFillAlpha = 0.09f;
-
-    // Areas overlap each other and zones, so they need more fill to tell apart (vanilla uses 0.33).
-    public const float AreaFillAlpha = 0.2f;
-
-    // Selected zones and every other overlay: a solid line with a soft inner edge.
+    // Selected zones: a solid line with a soft inner edge.
     public const float SelectedZoneWidth = 0.08f;
-    public const float OverlayLineWidth = 0.06f;
     public static readonly Texture2D Line = MakeProfile(0.7f, 1f, 0f);
 
     private const int Rows = 128;
