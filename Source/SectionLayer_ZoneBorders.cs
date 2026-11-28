@@ -73,7 +73,7 @@ public class SectionLayer_ZoneBorders : SectionLayer
         return MaterialPool.MatFrom(OverlayTextures.ZoneBorderFor(BetterLookingOverlaysMod.Settings.lineStyle), ShaderDatabase.Transparent, color, RenderQueue);
     }
 
-    private class ZoneShape : CellShape
+    public class ZoneShape : CellShape
     {
         public Map map;
         public Zone zone;
