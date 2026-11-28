@@ -20,36 +20,89 @@ public class BetterLookingOverlaysMod : Mod
 
     public override string SettingsCategory() => "BetterLookingOverlays_SettingsCategory".Translate();
 
-    // Temporary plain window; the final layout replaces it.
+    private const float PreviewWidth = 340f;
+    private const float ColumnGap = 16f;
+    private const float ScrollBarWidth = 16f;
+
+    private Vector2 optionsScroll;
+    // Measured while drawing; the first frame's guess is replaced by the real height right away.
+    private float optionsHeight = 900f;
+
+    // One scrolling options column with the live preview pinned beside it.
     public override void DoSettingsWindowContents(Rect inRect)
     {
-        Listing_Standard listing = new Listing_Standard();
-        listing.Begin(inRect);
+        float previewWidth = Mathf.Min(PreviewWidth, inRect.width * 0.45f);
+        Rect options = new Rect(inRect.x, inRect.y, inRect.width - previewWidth - ColumnGap, inRect.height);
+        Rect preview = new Rect(inRect.xMax - previewWidth, inRect.y,
+            previewWidth, Mathf.Min(inRect.height, previewWidth * SettingsPreview.SceneHeight / SettingsPreview.SceneWidth));
 
+        Rect view = new Rect(0f, 0f, options.width - ScrollBarWidth, optionsHeight);
+        Widgets.BeginScrollView(options, ref optionsScroll, view);
+        Listing_Standard listing = new Listing_Standard();
+        listing.Begin(view);
+
+        // TD Enhancement Pack - Continued prefixes the same drawing method. Ours runs first and skips it,
+        // so its settings are left alone and only mentioned.
+        if (ModsConfig.IsActive("MemeGoddess.TDPack"))
+        {
+            listing.Label("BetterLookingOverlays_TdPackNote".Translate());
+            listing.Gap();
+        }
+
+        Section(listing, "BetterLookingOverlays_SectionOutline");
+        LineStyleRows(listing);
+        DoRoundedCornersRow(listing);
+        listing.Gap();
         float zone = FillSlider(listing, "BetterLookingOverlays_ZoneFill", Settings.zoneFill);
         if (zone != Settings.zoneFill)
         {
             Settings.zoneFill = zone;
             ZoneFill.Apply();
         }
-
         // Fills are read when drawing, so these two need nothing rebuilt.
         Settings.overlayFill = FillSlider(listing, "BetterLookingOverlays_OverlayFill", Settings.overlayFill);
         Settings.areaFill = FillSlider(listing, "BetterLookingOverlays_AreaFill", Settings.areaFill);
 
-        LineStyleRows(listing);
-        DoRoundedCornersRow(listing);
+        Section(listing, "BetterLookingOverlays_SectionZoneExtras");
         ZonePatterns.DoSettings(listing);
+        listing.Gap();
         DoFloorLabelsRow(listing);
 
+        listing.GapLine();
+        if (listing.ButtonText("BetterLookingOverlays_ResetToDefaults".Translate()))
+        {
+            // No confirmation: every value is one click away again.
+            Settings.ResetToDefaults();
+            ZoneFill.Apply();
+        }
+
+        optionsHeight = listing.CurHeight;
         listing.End();
+        Widgets.EndScrollView();
+
+        SettingsPreview.DoPreview(preview);
+    }
+
+    // The window's close handler: the preview's camera, render texture and meshes are only needed while it is open.
+    public override void WriteSettings()
+    {
+        base.WriteSettings();
+        SettingsPreview.Free();
+    }
+
+    private static void Section(Listing_Standard listing, string key)
+    {
+        listing.Gap();
+        Text.Font = GameFont.Medium;
+        listing.Label(key.Translate());
+        Text.Font = GameFont.Small;
+        listing.GapLine(6f);
     }
 
     // Zone borders bake their texture into the section meshes, so a changed style rebuilds them.
     // Areas read the style each frame.
     private static void LineStyleRows(Listing_Standard listing)
     {
-        listing.Gap();
         listing.Label("BetterLookingOverlays_LineStyle".Translate());
         foreach (LineStyle style in System.Enum.GetValues(typeof(LineStyle)))
         {
