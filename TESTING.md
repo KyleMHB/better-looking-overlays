@@ -1,0 +1,112 @@
+# Better Looking Overlays Testing
+
+Updated through: ticket 08 (harness cases, budgets, this file) on 2026-11-29
+
+## Agent read route
+
+- What to run for a change: [Test tiers](#test-tiers).
+- Writing cases or changing the harness: the [harness agent guide](../RimWorldDevTests/AGENTS.md).
+- Headings: `rg -n '^#' TESTING.md`.
+- The spec's "Testing seams" section (`specs/zone-borders.md` in `KyleMHB/mod-ideas`) owns the budgets and mod lists.
+
+## Test prerequisites
+
+- Build both versions (see `AGENTS.md`), deploy with `powershell -ExecutionPolicy Bypass -File deploy.ps1`, then build the cases: `dotnet build DevTests/BetterLookingOverlays.DevTests.csproj -c Release`.
+- Run with `python tools/blo_test.py run <batch...> --seed 1`; end with `python tools/blo_test.py close-session`, which also removes the developer DLLs from the deployed mod. The launcher refuses to run until the deployed mod matches the working tree.
+- From a git worktree, set `RIMWORLD_DEV_TESTS_ROOT` (the workspace's `RimWorldDevTests` folder) for `tools/blo_test.py` and the DevTests build, and `RIMWORLD_SHARED_ROOT` (its `_Shared` folder) for `deploy.ps1`.
+- Screenshots need a game that is rendering. The 1.7 engine draws nothing while the display is off or the session is locked, and `ScreenCapture.CaptureScreenshot` then writes no file (the look cases wait about 20 s per shot and fail). Wake the display (move the mouse) and keep it awake for the run.
+- The harness runs on 1.7. 1.6 is compile-checked on every build.
+
+## Test tiers
+
+| Tier | When | Runs |
+| --- | --- | --- |
+| Quick | Every code change | Both builds. `run blo-patches` (about 15 s), plus the batch from "Area to batches" below. |
+| Visual | Drawing, settings or preview changes | `run blo-look blo-home-area blo-settings-window`, then judge the screenshots in the run folder by eye. |
+| Full | A feature branch merging to main, a dependency or game update, a release | `run run-all`, `run perf --mods perf`, the TD Pack list below, the manual checks, and at a release the 1.6 beta smoke run. |
+
+### Area to batches
+
+| Area | Batches |
+| --- | --- |
+| `Patches.cs`, `VanillaOverlayOptOut.cs` | `blo-patches`, `blo-look` (debug overlay beside a ring) |
+| `FieldEdgeDrawer.cs`, `OutlineGeometry.cs` | `blo-look`, `blo-home-area`, `blo-timing` |
+| `AreaOutlines.cs` | `blo-look` (areas), `blo-home-area` |
+| `SectionLayer_ZoneBorders.cs`, `ZoneFill.cs`, `RoundedZoneFill.cs` | `blo-look` (zones, line styles, rounded corners), `blo-timing` |
+| `ZonePatterns.cs`, `FillPattern.cs`, `SectionLayer_ZonePatterns.cs` | `blo-look` (fill patterns) |
+| `FloorLabels.cs` | `blo-look` (floor labels), `blo-timing` |
+| `SettingsPreview.cs`, `BetterLookingOverlaysMod.cs`, settings | `blo-settings-window`, `blo-timing`, the manual checks |
+
+## Cases
+
+All batches live in `DevTests/`. Screenshots are named `blo-<scene>.png` in the run's evidence folder and count as evidence, not behaviour: a pass means the shot was written and the overlay went through the mod's drawer. Whether it looks right is a judgement.
+
+| Batch | Cases | What they establish |
+| --- | --- | --- |
+| `blo-patches` | `patches.*` | Every patch class is attached (counts from `Kit.PatchCounts`), the `DrawFieldEdges` prefix has `Priority.First`, a radius ring reaches the mod's drawer, debug overlays keep vanilla and leave the opt-out scope balanced. There is no `DrawRadiusRing` patch: rings call `DrawFieldEdges`. |
+| `blo-look` | `look.*` | Zones, selected zone, the four line styles, rounded corners on and off (L, plus, notched block, one-cell zone, home area), fill patterns per vanilla type, floor labels near and far, areas, mortar and turret rings, a placement-style ring and footprint, a pen, a region debug overlay beside a ring. |
+| `blo-home-area` | `homearea.*`, `perf.home-area-*` | A 250x250 home area: screenshots, 32-bit index meshes, rebuild and per-frame cost. |
+| `blo-settings-window` | `settings.*` | The window opens with its preview, the preview re-renders for each setting and not in idle frames, and it is freed when the window closes. |
+| `blo-timing` | `perf.*` | The spec's budgets, below. |
+
+The placement-preview shot draws a ring and footprint through `GenDraw` directly. A cursor-driven designator was not driven, so that path stays on the manual list.
+
+### Performance budgets
+
+`perf.*` cases fail the release when missed. Figures are from `20261129-004359-blo-timing-s1-0321bf21` and `20261129-004347-blo-home-area-s1-dd08645b` (default set, 1.7.5021, 2026-11-29).
+
+| Case | Scale | Budget | Measured |
+| --- | --- | --- | --- |
+| `perf.section-rebuild` | one 17x17 section, ragged and full zone (cache miss) | < 0.5 ms | 0.024 ms |
+| `perf.mortar-rings` | 20 rings of radius 29.9 in one frame (cache hit) | < 0.5 ms | 0.19 ms (vanilla 0.89 ms) |
+| `perf.overlay-versus-vanilla` | 10 overlays of 300 cells per frame, and the 20 rings | no more than vanilla | 0.010 ms against 0.204 ms; rings as above |
+| `perf.preview-change` | one setting change | < 5 ms | 0.53 ms |
+| `perf.preview-unchanged` | an unchanged frame | no camera render | 0.0001 ms, no render |
+| `perf.floor-labels` | 100 on-screen zones, timed in the real GUI pass | < 1 ms per frame | 0.079 ms |
+| `perf.home-area-rebuild` | 61,504 cells (250x250 minus the border ring) | < 30 ms | 12.3 ms |
+| `perf.home-area-draw` | the same area, cached, one frame | no more than vanilla | 0.119 ms against 0.0006 ms: fails |
+
+The vanilla figure for the home area is low because the mod consumes the drawer's dirty flag, so vanilla's drawer holds no mesh to draw; a real vanilla frame costs a few mesh submits. The mod's cost is the per-frame shape hash over every cell, which grows with the area.
+
+The shared `perf` batch (`run perf --mods perf`, Dubs 1.6.0.1) read 0 ms per tick for the mod on 2026-11-29 (`20261129-004411-perf-s1-642405f7`, 124 methods patched, none called in a tick). The mod only draws, so that figure says nothing about draw cost. Dubs's 1.6 build lacks a member the harness reads, so the perf cases do not run on 1.6.
+
+## Mod lists
+
+`devtests.json` holds the sets. `default` is Harmony, the game and every installed DLC, and runs after every build. The others are unmapped and run only with `--mods`:
+
+| Set | Run | Covers |
+| --- | --- | --- |
+| `default` | every build | all batches |
+| `tdpack` | seams | `run blo-patches blo-settings-window --mods tdpack`: our prefix still runs first and the settings window shows the TD Pack note |
+| `perf` | seams, release | `run perf --mods perf` |
+| Labels on Floor | seams | Not installed on this machine, so no set exists. Add `falconne.LabelsOnFloor` to a `labels-on-floor` set once it is installed |
+| The user's full list | seams | `--mods full` with the player's active list |
+| 1.6 beta | release | Switch Steam to the 1.6 beta branch and run `blo-patches blo-look blo-home-area blo-settings-window` on the default set. The perf cases are skipped there |
+
+## Manual checks
+
+Done by eye, because the harness cannot judge layout or wording.
+
+- Settings window layout at 1080p and 4K, UI scale 1 and 2: options column scrolls, preview beside it, nothing clipped, every label translated.
+- The preview reacts to each setting: line style, rounded corners, each fill slider, fill patterns and each type's pattern, floor labels.
+- Reset to defaults resets everything, including each type's pattern, with no confirmation.
+- With TD Enhancement Pack loaded, the settings show its note and its own zone-border options do nothing. With Labels on Floor loaded, the floor-label option shows its note.
+- Placement previews follow the cursor with the new outline (a designator with a radius, such as a turret blueprint).
+- Floor labels: legibility without a plate, long translated names, roofed zones.
+
+## Result recording
+
+### 2026-11-29 - Ticket 08 first run
+
+- Version/environment: RimWorld 1.7.5021 rev1365, default set (Harmony, Core, Royalty, Ideology, Biotech, Anomaly, Odyssey), seed 1.
+- Actions: `run blo-patches blo-look blo-home-area blo-settings-window blo-timing`, `run perf --mods perf`, `run blo-patches blo-settings-window --mods tdpack`.
+- Observed: patches 4 of 4, settings window 3 of 3 plus its screenshots, timing 6 of 6, `perf` batch passed; `blo-look` 11 of 11 screenshots written; `blo-home-area` failed two cases (see below). TD Pack list passed.
+- Evidence: runs `20261129-004322-blo-patches`, `-004336-blo-look`, `-004347-blo-home-area`, `-004354-blo-settings-window`, `-004359-blo-timing`, `-004411-perf`, `-004434-blo-patches` and `-004450-blo-settings-window` (the last two under `tdpack`).
+- Status: Partially passed.
+- Follow-up: a home area over every cell draws nothing (its outline mesh is empty, and the drawer returns before the fill); the per-frame cost of a map-sized area is above vanilla's.
+
+### Not covered
+
+- 1.6 at runtime, Labels on Floor, the user's full list and the cursor-driven placement preview.
+- Pens: the shot shows the pen marker's overlay, but the pen extent looks like vanilla's green fill, so whether pens go through the mod's outline is not established.
+- A whole-map home area on 1.6.
