@@ -40,7 +40,9 @@ public class BetterLookingOverlaysMod : Mod
 
         Rect view = new Rect(0f, 0f, options.width - ScrollBarWidth, optionsHeight);
         Widgets.BeginScrollView(options, ref optionsScroll, view);
-        Listing_Standard listing = new Listing_Standard();
+        // The view's height is last frame's content height, so rows added this frame (patterns switched on) would
+        // otherwise spill into a second column outside the scroll view and leave the visible column empty.
+        Listing_Standard listing = new Listing_Standard { maxOneColumn = true };
         listing.Begin(view);
 
         // TD Enhancement Pack - Continued prefixes the same drawing method. Ours runs first and skips it,
