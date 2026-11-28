@@ -28,3 +28,5 @@
 ## Resolution
 
 Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.
+
+The preview camera receives its post-render callback on 1.7: no warning is logged and the preview draws in `blo-settings-window-*.png`. A blank options column after enabling fill patterns was `Listing_Standard` spilling into a second column; `maxOneColumn` fixes it. Tint, sharpness and the depth question are still by-eye checks.

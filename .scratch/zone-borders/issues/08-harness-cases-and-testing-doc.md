@@ -33,3 +33,11 @@ Other findings: loading the mod logs a game warning, "Type SettingsPreview proba
 ## Resolution
 
 Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.
+
+After the review fix batch, all five batches pass, with figures in `TESTING.md` (runs `20261129-010123-blo-timing-s1-4f271320` and `20261129-005626-blo-home-area-s1-ecc1a615`).
+- Rings now have their own `DrawRadiusRing` prefix, and the patches and timing cases check it: 0.10 ms per frame against vanilla's 0.38 ms.
+- The whole-map home area draws its fill (`blo-home-whole-map.png`). Its cached draw is O(1) and costs about 0.0003 ms above vanilla, inside the case's 0.05 ms noise margin.
+- Still open: the full-map home-area rebuild has a median of 10.1 ms but took 158 ms in one round. The spec doesn't say whether the < 30 ms budget means the median, so the perf line stays unticked.
+- The `StaticConstructorOnStartup` warning is gone.
+- Pens go through the mod's drawer. On a one-cell fence line, border plus glow reads as a band, which still needs a by-eye judgement.
+- The blank options column was `Listing_Standard` spilling into a second column. It is fixed, and the changed-settings shot now shows the column.
