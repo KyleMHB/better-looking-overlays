@@ -38,6 +38,7 @@ public class BetterLookingOverlaysMod : Mod
         Settings.areaFill = FillSlider(listing, "BetterLookingOverlays_AreaFill", Settings.areaFill);
 
         LineStyleRows(listing);
+        DoRoundedCornersRow(listing);
         ZonePatterns.DoSettings(listing);
         DoFloorLabelsRow(listing);
 
@@ -58,6 +59,19 @@ public class BetterLookingOverlaysMod : Mod
                 Settings.lineStyle = style;
                 ZoneFill.RebuildZoneMeshes();
             }
+        }
+    }
+
+    // Zone meshes bake the corner shape in, so a changed setting rebuilds them. Areas read it each frame.
+    private static void DoRoundedCornersRow(Listing_Standard listing)
+    {
+        bool rounded = Settings.roundedCorners;
+        listing.CheckboxLabeled("BetterLookingOverlays_RoundedCorners".Translate(), ref rounded,
+            "BetterLookingOverlays_RoundedCornersTip".Translate());
+        if (rounded != Settings.roundedCorners)
+        {
+            Settings.roundedCorners = rounded;
+            ZoneFill.RebuildZoneMeshes();
         }
     }
 

@@ -20,9 +20,10 @@ public static class FieldEdgeDrawer
         public int height;
         public int mapOrigin; // only set when the shape touches the map edge, where vanilla drops sides
         public float depth;
+        public float radius;
 
         public bool Equals(ShapeKey o) => sum == o.sum && xor == o.xor && count == o.count && width == o.width
-            && height == o.height && mapOrigin == o.mapOrigin && depth == o.depth;
+            && height == o.height && mapOrigin == o.mapOrigin && depth == o.depth && radius == o.radius;
 
         public override bool Equals(object obj) => obj is ShapeKey o && Equals(o);
 
@@ -44,7 +45,9 @@ public static class FieldEdgeDrawer
     private static readonly ListShape listShape = new ListShape();
 
     // fillAlpha > 0 also tints every cell in the set, scaled by the caller's own alpha.
-    public static void Draw(List<IntVec3> cells, Map map, Color color, float depth, Texture2D texture, float y, int renderQueue, float fillAlpha = 0f)
+    // cornerRadius > 0 rounds the convex corners of the outline and the fill.
+    public static void Draw(List<IntVec3> cells, Map map, Color color, float depth, Texture2D texture, float y, int renderQueue,
+        float fillAlpha = 0f, float cornerRadius = 0f)
     {
         int count = cells.Count;
         if (count == 0)
@@ -62,7 +65,7 @@ public static class FieldEdgeDrawer
             if (c.z > maxZ) maxZ = c.z;
         }
 
-        ShapeKey key = new ShapeKey { count = count, width = maxX - minX + 1, height = maxZ - minZ + 1, depth = depth };
+        ShapeKey key = new ShapeKey { count = count, width = maxX - minX + 1, height = maxZ - minZ + 1, depth = depth, radius = cornerRadius };
         for (int i = 0; i < count; i++)
         {
             ulong h = Mix((uint)(cells[i].x - minX) | ((ulong)(uint)(cells[i].z - minZ) << 32));
@@ -78,7 +81,7 @@ public static class FieldEdgeDrawer
         int frame = Time.frameCount;
         if (!cache.TryGetValue(key, out Entry entry))
         {
-            entry = new Entry { mesh = Build(cells, map, minX, minZ, maxX, maxZ, depth) };
+            entry = new Entry { mesh = Build(cells, map, minX, minZ, maxX, maxZ, depth, cornerRadius) };
             if (cache.Count >= MaxCachedMeshes)
             {
                 EvictOldest();
@@ -96,7 +99,7 @@ public static class FieldEdgeDrawer
         {
             if (!entry.fillBuilt)
             {
-                entry.fill = BuildFill(cells, map, minX, minZ, maxX, maxZ);
+                entry.fill = BuildFill(cells, map, minX, minZ, maxX, maxZ, cornerRadius);
                 entry.fillBuilt = true;
             }
             if (entry.fill != null)
@@ -113,7 +116,7 @@ public static class FieldEdgeDrawer
     }
 
     // One quad per cell, relative to the bounding-box origin like the outline.
-    private static Mesh BuildFill(List<IntVec3> cells, Map map, int minX, int minZ, int maxX, int maxZ)
+    private static Mesh BuildFill(List<IntVec3> cells, Map map, int minX, int minZ, int maxX, int maxZ, float radius)
     {
         listShape.Reset(map, minX, minZ, maxX, maxZ);
         for (int i = 0; i < cells.Count; i++)
@@ -124,6 +127,7 @@ public static class FieldEdgeDrawer
         verts.Clear();
         uvs.Clear();
         tris.Clear();
+        Vector3 origin = new Vector3(minX, 0f, minZ);
         for (int i = 0; i < cells.Count; i++)
         {
             IntVec3 c = cells[i];
@@ -131,23 +135,7 @@ public static class FieldEdgeDrawer
             {
                 continue;
             }
-            float x = c.x - minX;
-            float z = c.z - minZ;
-            int start = verts.Count;
-            verts.Add(new Vector3(x, 0f, z));
-            verts.Add(new Vector3(x, 0f, z + 1f));
-            verts.Add(new Vector3(x + 1f, 0f, z + 1f));
-            verts.Add(new Vector3(x + 1f, 0f, z));
-            uvs.Add(new Vector3(0f, 0f, 0f));
-            uvs.Add(new Vector3(0f, 1f, 0f));
-            uvs.Add(new Vector3(1f, 1f, 0f));
-            uvs.Add(new Vector3(1f, 0f, 0f));
-            tris.Add(start);
-            tris.Add(start + 1);
-            tris.Add(start + 2);
-            tris.Add(start);
-            tris.Add(start + 2);
-            tris.Add(start + 3);
+            OutlineGeometry.AddCellFill(listShape, c.x, c.z, 0f, origin, radius, verts, uvs, tris);
         }
         if (verts.Count == 0)
         {
@@ -162,7 +150,7 @@ public static class FieldEdgeDrawer
         return mesh;
     }
 
-    private static Mesh Build(List<IntVec3> cells, Map map, int minX, int minZ, int maxX, int maxZ, float depth)
+    private static Mesh Build(List<IntVec3> cells, Map map, int minX, int minZ, int maxX, int maxZ, float depth, float radius)
     {
         listShape.Reset(map, minX, minZ, maxX, maxZ);
         for (int i = 0; i < cells.Count; i++)
@@ -179,7 +167,7 @@ public static class FieldEdgeDrawer
             IntVec3 c = cells[i];
             if (c.InBounds(map) && listShape.TryMarkEmitted(c))
             {
-                OutlineGeometry.AddCellEdges(listShape, c.x, c.z, depth, 0f, origin, verts, uvs, tris);
+                OutlineGeometry.AddCellEdges(listShape, c.x, c.z, depth, 0f, origin, verts, uvs, tris, radius);
             }
         }
         if (verts.Count == 0)
