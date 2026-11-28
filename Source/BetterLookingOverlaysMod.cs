@@ -37,7 +37,26 @@ public class BetterLookingOverlaysMod : Mod
         Settings.overlayFill = FillSlider(listing, "BetterLookingOverlays_OverlayFill", Settings.overlayFill);
         Settings.areaFill = FillSlider(listing, "BetterLookingOverlays_AreaFill", Settings.areaFill);
 
+        LineStyleRows(listing);
+
         listing.End();
+    }
+
+    // Zone borders bake their texture into the section meshes, so a changed style rebuilds them.
+    // Areas read the style each frame.
+    private static void LineStyleRows(Listing_Standard listing)
+    {
+        listing.Gap();
+        listing.Label("BetterLookingOverlays_LineStyle".Translate());
+        foreach (LineStyle style in System.Enum.GetValues(typeof(LineStyle)))
+        {
+            if (listing.RadioButton(("BetterLookingOverlays_LineStyle_" + style).Translate(), Settings.lineStyle == style)
+                && Settings.lineStyle != style)
+            {
+                Settings.lineStyle = style;
+                ZoneFill.RebuildZoneMeshes();
+            }
+        }
     }
 
     private static float FillSlider(Listing_Standard listing, string key, float value)

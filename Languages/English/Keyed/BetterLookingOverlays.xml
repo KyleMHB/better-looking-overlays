@@ -4,4 +4,9 @@
   <BetterLookingOverlays_ZoneFill>Zone fill</BetterLookingOverlays_ZoneFill>
   <BetterLookingOverlays_OverlayFill>Other overlay fill</BetterLookingOverlays_OverlayFill>
   <BetterLookingOverlays_AreaFill>Area fill</BetterLookingOverlays_AreaFill>
+  <BetterLookingOverlays_LineStyle>Line style (zones and areas)</BetterLookingOverlays_LineStyle>
+  <BetterLookingOverlays_LineStyle_Solid>Solid</BetterLookingOverlays_LineStyle_Solid>
+  <BetterLookingOverlays_LineStyle_Dashed>Dashed</BetterLookingOverlays_LineStyle_Dashed>
+  <BetterLookingOverlays_LineStyle_LongDash>Long dash</BetterLookingOverlays_LineStyle_LongDash>
+  <BetterLookingOverlays_LineStyle_Dotted>Dotted</BetterLookingOverlays_LineStyle_Dotted>
 </LanguageData>
