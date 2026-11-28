@@ -10,6 +10,7 @@ namespace BetterLookingOverlays;
 public class SectionLayer_ZonePatterns : SectionLayer
 {
     private readonly Dictionary<Zone, FillPattern> patternByZone = new Dictionary<Zone, FillPattern>();
+    private readonly SectionLayer_ZoneBorders.ZoneShape shape = new SectionLayer_ZoneBorders.ZoneShape();
 
     public SectionLayer_ZonePatterns(Section section) : base(section)
     {
@@ -42,6 +43,8 @@ public class SectionLayer_ZonePatterns : SectionLayer
             CellRect rect = section.CellRect;
             rect.ClipInsideMap(map);
             patternByZone.Clear();
+            float radius = BetterLookingOverlaysMod.Settings.ZoneCornerRadius;
+            shape.map = map;
             foreach (IntVec3 c in rect)
             {
                 Zone zone = zoneManager.ZoneAt(c);
@@ -59,8 +62,18 @@ public class SectionLayer_ZonePatterns : SectionLayer
                     continue;
                 }
                 LayerSubMesh subMesh = GetSubMesh(MaterialFor(zone, pattern));
-                AddQuad(subMesh, c.x, c.z, y);
+                if (radius > 0f)
+                {
+                    // Cut at rounded corners like the fill below it; the UVs stay the cell's 0..1 tile.
+                    shape.zone = zone;
+                    OutlineGeometry.AddCellFill(shape, c.x, c.z, y, Vector3.zero, radius, subMesh.verts, subMesh.uvs, subMesh.tris);
+                }
+                else
+                {
+                    AddQuad(subMesh, c.x, c.z, y);
+                }
             }
+            shape.zone = null;
             patternByZone.Clear();
         }
         FinalizeMesh(MeshParts.All);

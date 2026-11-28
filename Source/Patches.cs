@@ -35,7 +35,8 @@ public static class GenDraw_DrawFieldEdges_Patch
             zoneColor.a = 1f;
             zoneColor = Color.Lerp(OverlayTextures.Mute(zoneColor), Color.white, 0.3f);
             FieldEdgeDrawer.Draw(cells, map, zoneColor, OverlayTextures.SelectedZoneWidth, OverlayTextures.Line,
-                AltitudeLayer.Zone.AltitudeFor(2f), SectionLayer_ZoneBorders.RenderQueue + 1);
+                AltitudeLayer.Zone.AltitudeFor(2f), SectionLayer_ZoneBorders.RenderQueue + 1,
+                cornerRadius: BetterLookingOverlaysMod.Settings.ZoneCornerRadius);
             return false;
         }
 

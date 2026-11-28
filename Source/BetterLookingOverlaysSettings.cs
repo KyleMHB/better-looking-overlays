@@ -31,6 +31,10 @@ public class BetterLookingOverlaysSettings : ModSettings
     // Zone names drawn at each zone's top-left cell; off until the player asks.
     public bool floorLabels;
 
+    // Rounds the convex corners of zones and areas (border, glow and fill); off until the player asks.
+    public bool roundedCorners;
+    public float ZoneCornerRadius => roundedCorners ? OutlineGeometry.CornerRadius : 0f;
+
     // Fill patterns: off by default. Choices are pattern names keyed by zone class full name; a missing key means the type's default.
     public bool fillPatterns;
     public System.Collections.Generic.Dictionary<string, string> zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
@@ -38,6 +42,7 @@ public class BetterLookingOverlaysSettings : ModSettings
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref roundedCorners, "roundedCorners", false);
         Scribe_Values.Look(ref floorLabels, "floorLabels", false);
         Scribe_Values.Look(ref fillPatterns, "fillPatterns", false);
         Scribe_Collections.Look(ref zonePatterns, "zonePatterns", LookMode.Value, LookMode.Value);
