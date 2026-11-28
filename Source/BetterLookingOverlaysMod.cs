@@ -25,6 +25,8 @@ public class BetterLookingOverlaysMod : Mod
     private const float ScrollBarWidth = 16f;
 
     private Vector2 optionsScroll;
+    // The zone fill was changed and the zone meshes still need rebuilding.
+    private bool zoneFillPending;
     // Measured while drawing; the first frame's guess is replaced by the real height right away.
     private float optionsHeight = 900f;
 
@@ -57,6 +59,12 @@ public class BetterLookingOverlaysMod : Mod
         if (zone != Settings.zoneFill)
         {
             Settings.zoneFill = zone;
+            zoneFillPending = true;
+        }
+        // Rebuilding every zone mesh per drag step is wasteful, so it waits for the mouse button to come up.
+        if (zoneFillPending && !Input.GetMouseButton(0))
+        {
+            zoneFillPending = false;
             ZoneFill.Apply();
         }
         // Fills are read when drawing, so these two need nothing rebuilt.
@@ -73,6 +81,7 @@ public class BetterLookingOverlaysMod : Mod
         {
             // No confirmation: every value is one click away again.
             Settings.ResetToDefaults();
+            zoneFillPending = false;
             ZoneFill.Apply();
         }
 
@@ -87,6 +96,11 @@ public class BetterLookingOverlaysMod : Mod
     public override void WriteSettings()
     {
         base.WriteSettings();
+        if (zoneFillPending)
+        {
+            zoneFillPending = false;
+            ZoneFill.Apply();
+        }
         SettingsPreview.Free();
     }
 
@@ -141,7 +155,7 @@ public class BetterLookingOverlaysMod : Mod
 
     private static float FillSlider(Listing_Standard listing, string key, float value)
     {
-        listing.Label(key.Translate() + ": " + Mathf.RoundToInt(value * 100f) + "%");
+        listing.Label(key.Translate(Mathf.RoundToInt(value * 100f)));
         // Whole percents, so the label and the stored value agree.
         return Mathf.Round(listing.Slider(value, 0f, MaxFill) * 100f) / 100f;
     }

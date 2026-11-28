@@ -1,10 +1,8 @@
+using System.Collections.Generic;
 using Verse;
 
 namespace BetterLookingOverlays;
 
-// Global settings, saved by the game's mod settings file. Each option joins as one field and one Scribe line.
-// Fills are stored as 0..1 alpha. Scribe omits a value equal to its default, so the defaults here
-// must stay what they were when the file was written.
 // The border line pattern of zones and areas. Saved by name, so keep the names.
 public enum LineStyle
 {
@@ -14,6 +12,9 @@ public enum LineStyle
     Dotted,
 }
 
+// Global settings, saved by the game's mod settings file. Each option joins as one field and one Scribe line.
+// Fills are stored as 0..1 alpha. Scribe omits a value equal to its default, so the defaults here
+// must stay what they were when the file was written.
 public class BetterLookingOverlaysSettings : ModSettings
 {
     // Vanilla's zone fill is 9%.
@@ -37,7 +38,7 @@ public class BetterLookingOverlaysSettings : ModSettings
 
     // Fill patterns: off by default. Choices are pattern names keyed by zone class full name; a missing key means the type's default.
     public bool fillPatterns;
-    public System.Collections.Generic.Dictionary<string, string> zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
+    public Dictionary<string, string> zonePatterns = new Dictionary<string, string>();
 
     // Back to the shipped look: every option off or at its default, and every type on its default pattern.
     public void ResetToDefaults()
@@ -49,7 +50,7 @@ public class BetterLookingOverlaysSettings : ModSettings
         roundedCorners = false;
         fillPatterns = false;
         floorLabels = false;
-        zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
+        zonePatterns = new Dictionary<string, string>();
     }
 
     public override void ExposeData()
@@ -61,7 +62,7 @@ public class BetterLookingOverlaysSettings : ModSettings
         Scribe_Collections.Look(ref zonePatterns, "zonePatterns", LookMode.Value, LookMode.Value);
         if (Scribe.mode == LoadSaveMode.PostLoadInit && zonePatterns == null)
         {
-            zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
+            zonePatterns = new Dictionary<string, string>();
         }
         Scribe_Values.Look(ref zoneFill, "zoneFill", DefaultZoneFill);
         Scribe_Values.Look(ref overlayFill, "overlayFill", DefaultOverlayFill);

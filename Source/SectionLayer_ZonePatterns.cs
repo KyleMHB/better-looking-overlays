@@ -62,40 +62,14 @@ public class SectionLayer_ZonePatterns : SectionLayer
                     continue;
                 }
                 LayerSubMesh subMesh = GetSubMesh(MaterialFor(zone, pattern));
-                if (radius > 0f)
-                {
-                    // Cut at rounded corners like the fill below it; the UVs stay the cell's 0..1 tile.
-                    shape.zone = zone;
-                    OutlineGeometry.AddCellFill(shape, c.x, c.z, y, Vector3.zero, radius, subMesh.verts, subMesh.uvs, subMesh.tris);
-                }
-                else
-                {
-                    AddQuad(subMesh, c.x, c.z, y);
-                }
+                // Cut at rounded corners like the fill below it; the UVs stay the cell's 0..1 tile.
+                shape.zone = zone;
+                OutlineGeometry.AddCellFill(shape, c.x, c.z, y, Vector3.zero, radius, subMesh.verts, subMesh.uvs, subMesh.tris);
             }
             shape.zone = null;
             patternByZone.Clear();
         }
         FinalizeMesh(MeshParts.All);
-    }
-
-    private static void AddQuad(LayerSubMesh subMesh, int x, int z, float y)
-    {
-        int start = subMesh.verts.Count;
-        subMesh.verts.Add(new Vector3(x, y, z));
-        subMesh.verts.Add(new Vector3(x, y, z + 1));
-        subMesh.verts.Add(new Vector3(x + 1, y, z + 1));
-        subMesh.verts.Add(new Vector3(x + 1, y, z));
-        subMesh.uvs.Add(new Vector3(0f, 0f, 0f));
-        subMesh.uvs.Add(new Vector3(0f, 1f, 0f));
-        subMesh.uvs.Add(new Vector3(1f, 1f, 0f));
-        subMesh.uvs.Add(new Vector3(1f, 0f, 0f));
-        subMesh.tris.Add(start);
-        subMesh.tris.Add(start + 1);
-        subMesh.tris.Add(start + 2);
-        subMesh.tris.Add(start);
-        subMesh.tris.Add(start + 2);
-        subMesh.tris.Add(start + 3);
     }
 
     // The zone's live colour, read at mesh build; zone colour changes already rebuild zone meshes.

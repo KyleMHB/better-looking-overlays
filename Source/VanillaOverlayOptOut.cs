@@ -26,24 +26,21 @@ public static class VanillaOverlayOptOut
     /// </summary>
     public static Scope Begin()
     {
-        depth++;
-        return new Scope(true);
+        Enter();
+        return new Scope { open = true };
     }
 
-    public readonly struct Scope : IDisposable
+    public struct Scope : IDisposable
     {
-        private readonly bool open;
+        internal bool open;
 
-        internal Scope(bool open)
-        {
-            this.open = open;
-        }
-
+        // Closes the scope once; a default Scope, or a second Dispose, changes nothing.
         public void Dispose()
         {
-            if (open && depth > 0)
+            if (open)
             {
-                depth--;
+                open = false;
+                Exit();
             }
         }
     }
