@@ -63,8 +63,8 @@ The placement-preview shot draws a ring and footprint through `GenDraw` directly
 | `perf.preview-change` | one setting change | < 5 ms | 0.57 ms |
 | `perf.preview-unchanged` | an unchanged frame | no camera render | 0.0001 ms, no render |
 | `perf.floor-labels` | 100 on-screen zones, timed in the real GUI pass | < 1 ms per frame | 0.077 ms |
-| `perf.home-area-rebuild` | 61,504 cells (250x250 minus the border ring) | < 30 ms | 10.1 ms median |
-| `perf.home-area-draw` | the same area, cached, one frame | no more than vanilla (0.05 ms timing margin) | 0.00085 ms against 0.00053 ms |
+| `perf.home-area-rebuild` | 61,504 cells (250x250 minus the border ring) | < 30 ms (the case checks the median) | 10.1 ms median, 158 ms worst: open |
+| `perf.home-area-draw` | the same area, cached, one frame | no more than vanilla (0.05 ms timing margin) | 0.00085 ms against 0.00053 ms: about 0.0003 ms above vanilla, inside the margin |
 
 A cached area draw is O(1): the mod keys its mesh on a version counter bumped when the area's drawer is marked dirty, so the per-frame cost does not grow with the area.
 
