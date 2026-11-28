@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Better Looking Overlays</name>
+  <author>KyleMHB</author>
+  <packageId>kylemhb.betterlookingoverlays</packageId>
+  <supportedVersions>
+    <li>1.6</li>
+    <li>1.7</li>
+  </supportedVersions>
+  <modVersion>0.1.0</modVersion>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <description>Replaces the soft, blocky edges around zones with a clean border in each zone's own colour and a glow that fades inward. You can see every zone without selecting it, and the selected zone turns brighter and thicker. Turret and lamp ranges, placement previews, animal pens and the other overlays vanilla draws the same way get the same clean outline.
+
+Settings cover border width, glow, fill, line style and rounded corners. Works with zone recolour mods and with zones from DLCs and other mods. Safe to add to or remove from an existing save.
+
+Requires Harmony.</description>
+</ModMetaData>
