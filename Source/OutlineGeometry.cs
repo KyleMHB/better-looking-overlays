@@ -170,9 +170,11 @@ public static class OutlineGeometry
         List<Vector3> verts, List<Vector3> uvs, List<int> tris)
     {
         Vector3 centre = new Vector3(x + 0.5f, y, z + 0.5f) - origin;
+        // UVs are the position in the cell, 0..1, so a pattern texture tiles on the world grid.
+        Vector3 cellMin = centre - new Vector3(0.5f, 0f, 0.5f);
         int start = verts.Count;
         verts.Add(centre);
-        uvs.Add(Vector3.zero);
+        uvs.Add(new Vector3(0.5f, 0.5f, 0f));
         for (int side = 0; side < 4; side++)
         {
             int nx = NormalX[side];
@@ -188,14 +190,15 @@ public static class OutlineGeometry
                 Vector3 arcCentre = corner - radius * (n + e);
                 for (int k = 0; k <= ArcSegments; k++)
                 {
-                    verts.Add(arcCentre + radius * ArcDirection(n, e, (float)k / ArcSegments));
-                    uvs.Add(Vector3.zero);
+                    Vector3 p = arcCentre + radius * ArcDirection(n, e, (float)k / ArcSegments);
+                    verts.Add(p);
+                    uvs.Add(new Vector3(p.x - cellMin.x, p.z - cellMin.z, 0f));
                 }
             }
             else
             {
                 verts.Add(corner);
-                uvs.Add(Vector3.zero);
+                uvs.Add(new Vector3(corner.x - cellMin.x, corner.z - cellMin.z, 0f));
             }
         }
         int ring = verts.Count - start - 1;

@@ -39,6 +39,7 @@ public class BetterLookingOverlaysMod : Mod
 
         LineStyleRows(listing);
         DoRoundedCornersRow(listing);
+        ZonePatterns.DoSettings(listing);
         DoFloorLabelsRow(listing);
 
         listing.End();
