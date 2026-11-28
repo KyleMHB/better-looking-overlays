@@ -4,4 +4,7 @@
   <BetterLookingOverlays_ZoneFill>Zone fill</BetterLookingOverlays_ZoneFill>
   <BetterLookingOverlays_OverlayFill>Other overlay fill</BetterLookingOverlays_OverlayFill>
   <BetterLookingOverlays_AreaFill>Area fill</BetterLookingOverlays_AreaFill>
+  <BetterLookingOverlays_FloorLabels>Zone names on the floor</BetterLookingOverlays_FloorLabels>
+  <BetterLookingOverlays_FloorLabelsTip>Draws each zone's name at its top-left cell. The names fade out as you zoom out.</BetterLookingOverlays_FloorLabelsTip>
+  <BetterLookingOverlays_FloorLabelsConflict>Labels on Floor is also loaded and draws its own zone names. Turn off one of the two to avoid doubled labels.</BetterLookingOverlays_FloorLabelsConflict>
 </LanguageData>
