@@ -40,6 +40,7 @@ public class SectionLayer_ZoneBorders : SectionLayer
         CellRect rect = section.CellRect;
         rect.ClipInsideMap(map);
         shape.map = map;
+        float radius = BetterLookingOverlaysMod.Settings.ZoneCornerRadius;
         foreach (IntVec3 c in rect)
         {
             Zone zone = zoneManager.ZoneAt(c);
@@ -50,7 +51,14 @@ public class SectionLayer_ZoneBorders : SectionLayer
             shape.zone = zone;
             LayerSubMesh subMesh = GetSubMesh(MaterialFor(zone));
             OutlineGeometry.AddCellEdges(shape, c.x, c.z, OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
-                y, Vector3.zero, subMesh.verts, subMesh.uvs, subMesh.tris);
+                y, Vector3.zero, subMesh.verts, subMesh.uvs, subMesh.tris, radius);
+            if (radius > 0f)
+            {
+                // Vanilla's square fill is switched off while corners are rounded (RoundedZoneFill_Patch), so it is drawn here.
+                LayerSubMesh fillMesh = GetSubMesh(zone.Material);
+                OutlineGeometry.AddCellFill(shape, c.x, c.z, AltitudeLayer.Zone.AltitudeFor(), Vector3.zero, radius,
+                    fillMesh.verts, fillMesh.uvs, fillMesh.tris);
+            }
         }
         shape.zone = null;
         FinalizeMesh(MeshParts.All);

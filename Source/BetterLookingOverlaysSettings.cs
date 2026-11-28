@@ -31,9 +31,14 @@ public class BetterLookingOverlaysSettings : ModSettings
     // Zone names drawn at each zone's top-left cell; off until the player asks.
     public bool floorLabels;
 
+    // Rounds the convex corners of zones and areas (border, glow and fill); off until the player asks.
+    public bool roundedCorners;
+    public float ZoneCornerRadius => roundedCorners ? OutlineGeometry.CornerRadius : 0f;
+
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref roundedCorners, "roundedCorners", false);
         Scribe_Values.Look(ref floorLabels, "floorLabels", false);
         Scribe_Values.Look(ref zoneFill, "zoneFill", DefaultZoneFill);
         Scribe_Values.Look(ref overlayFill, "overlayFill", DefaultOverlayFill);

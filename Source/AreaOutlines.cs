@@ -51,7 +51,8 @@ public static class AreaOutlines
         FieldEdgeDrawer.Draw(state.cells, area.Map, OverlayTextures.Mute(area.Color),
             OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
             OverlayTextures.ZoneBorderFor(BetterLookingOverlaysMod.Settings.lineStyle),
-            AltitudeLayer.MapDataOverlay.AltitudeFor(), RenderQueue, BetterLookingOverlaysMod.Settings.areaFill);
+            AltitudeLayer.MapDataOverlay.AltitudeFor(), RenderQueue, BetterLookingOverlaysMod.Settings.areaFill,
+            BetterLookingOverlaysMod.Settings.ZoneCornerRadius);
     }
 
     // Vanilla's area render queue.
