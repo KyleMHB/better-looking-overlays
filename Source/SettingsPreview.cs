@@ -8,6 +8,7 @@ namespace BetterLookingOverlays;
 // as the map, but through a map-free cell shape and a private camera, so it works from the main menu.
 // Directly drawing meshes from a GUI repaint draws nothing on RimWorld 1.7, so the scene is rendered into a cached
 // RenderTexture the way vanilla renders pawn portraits, and only when a setting (or the size) changed.
+[StaticConstructorOnStartup]
 public static class SettingsPreview
 {
     // Scene size in cells; the view is centred on it and scaled to fit the rect.
@@ -95,12 +96,13 @@ public static class SettingsPreview
         public float zoneFill, overlayFill, areaFill;
         public LineStyle lineStyle;
         public bool rounded, patterns;
-        public FillPattern growing, stockpile, dumping;
+        // Pattern choices are compared through ZoneFill.Revision, which moves on every change of them.
+        public int revision;
         public int width, height;
 
         public bool Equals(Snapshot o) => zoneFill == o.zoneFill && overlayFill == o.overlayFill && areaFill == o.areaFill
-            && lineStyle == o.lineStyle && rounded == o.rounded && patterns == o.patterns && growing == o.growing
-            && stockpile == o.stockpile && dumping == o.dumping && width == o.width && height == o.height;
+            && lineStyle == o.lineStyle && rounded == o.rounded && patterns == o.patterns && revision == o.revision
+            && width == o.width && height == o.height;
 
         public override bool Equals(object obj) => obj is Snapshot o && Equals(o);
 
@@ -153,15 +155,7 @@ public static class SettingsPreview
 
         foreach (Item item in items)
         {
-            IntVec3 best = item.shape.cells[0];
-            foreach (IntVec3 c in item.shape.cells)
-            {
-                if (c.z > best.z || (c.z == best.z && c.x < best.x))
-                {
-                    best = c;
-                }
-            }
-            item.labelCell = best;
+            item.labelCell = FloorLabels.AnchorOf(item.shape.cells);
         }
         return items;
     }
@@ -200,9 +194,7 @@ public static class SettingsPreview
             lineStyle = settings.lineStyle,
             rounded = settings.roundedCorners,
             patterns = settings.fillPatterns,
-            growing = ZonePatterns.PatternFor(ZonePatterns.GrowingKey),
-            stockpile = ZonePatterns.PatternFor(ZonePatterns.StockpileKey),
-            dumping = ZonePatterns.PatternFor(ZonePatterns.DumpingKey),
+            revision = ZoneFill.Revision,
             width = width,
             height = height,
         };
@@ -225,6 +217,12 @@ public static class SettingsPreview
 
         drawnThisRender = false;
         Camera.onPostRender += OnCameraPostRender;
+        // Rendering a camera mid-repaint leaves the render target, the GL matrices and the GUI matrix wherever the
+        // camera put them, which blanks the rest of the window's GUI for the frame; put them all back.
+        RenderTexture previousTarget = RenderTexture.active;
+        Matrix4x4 previousGuiMatrix = GUI.matrix;
+        Color previousGuiColor = GUI.color;
+        GL.PushMatrix();
         try
         {
             camera.SetTargetBuffers(texture.colorBuffer, texture.depthBuffer);
@@ -234,12 +232,16 @@ public static class SettingsPreview
         {
             Camera.onPostRender -= OnCameraPostRender;
             camera.targetTexture = null;
+            GL.PopMatrix();
+            RenderTexture.active = previousTarget;
+            GUI.matrix = previousGuiMatrix;
+            GUI.color = previousGuiColor;
         }
         // Answers the open question of which callback this game version delivers; either one draws once.
         if (!drawnThisRender && !warnedNoPostRender)
         {
             warnedNoPostRender = true;
-            Log.Warning("[Better Looking Overlays] The settings preview camera received no post-render callback, so the preview stays empty.");
+            Log.Warning("[Better Looking Overlays] The settings preview camera received no post-render callback, so the preview stays empty."); // not translated
         }
 
         rendered = now;
@@ -333,8 +335,7 @@ public static class SettingsPreview
 
             if (item.selected)
             {
-                Color line = Color.Lerp(OverlayTextures.Mute(border), Color.white, 0.3f);
-                AddEdges(item, OverlayTextures.SelectedZoneWidth, radius, OverlayTextures.Line, line, 3);
+                AddEdges(item, OverlayTextures.SelectedZoneWidth, radius, OverlayTextures.Line, OverlayTextures.SelectedLineColor(item.color), 3);
             }
         }
 
@@ -427,13 +428,7 @@ public static class SettingsPreview
         float minX = SceneWidth / 2f - size.x / cellPx / 2f;
         float topZ = SceneHeight / 2f + size.y / cellPx / 2f;
 
-        GameFont oldFont = Text.Font;
-        TextAnchor oldAnchor = Text.Anchor;
-        bool oldWrap = Text.WordWrap;
-        Color oldColor = GUI.color;
-        Text.Font = GameFont.Tiny;
-        Text.Anchor = TextAnchor.UpperLeft;
-        Text.WordWrap = false;
+        using var textScope = new FloorLabels.TextScope();
         foreach (Item item in scene)
         {
             if (item.labelKey == null)
@@ -446,10 +441,6 @@ public static class SettingsPreview
             GUI.color = FloorLabels.LabelColor(item.color);
             Widgets.Label(rect, text);
         }
-        Text.Font = oldFont;
-        Text.Anchor = oldAnchor;
-        Text.WordWrap = oldWrap;
-        GUI.color = oldColor;
     }
 
     private static void FreeMeshes()
