@@ -146,7 +146,6 @@ public static class ZonePatterns
     // Settings window block: the toggle, and while it is on the per-type choices.
     public static void DoSettings(Listing_Standard listing)
     {
-        listing.GapLine();
         bool enabled = BetterLookingOverlaysMod.Settings.fillPatterns;
         bool before = enabled;
         listing.CheckboxLabeled("BetterLookingOverlays_FillPatterns".Translate(), ref enabled,

@@ -18,8 +18,8 @@ public static class FloorLabels
 
     private const float LightenToWhite = 0.35f;
     // Keeps the text inside the anchor cell's top-left corner.
-    private const float OffsetX = 2f;
-    private const float OffsetY = 1f;
+    public const float OffsetX = 2f;
+    public const float OffsetY = 1f;
 
     private class Anchor
     {
@@ -93,9 +93,7 @@ public static class FloorLabels
                 continue;
             }
 
-            Color color = zone.color;
-            color.a = 1f;
-            color = Color.Lerp(OverlayTextures.Mute(color), Color.white, LightenToWhite);
+            Color color = LabelColor(zone.color);
             color.a = alpha;
             GUI.color = color;
             Widgets.Label(rect, text);
@@ -105,6 +103,13 @@ public static class FloorLabels
         Text.Anchor = oldAnchor;
         Text.WordWrap = oldWrap;
         GUI.color = oldColor;
+    }
+
+    // The zone's colour, muted and lightened so it reads on any floor. Shared with the settings preview.
+    public static Color LabelColor(Color zoneColor)
+    {
+        zoneColor.a = 1f;
+        return Color.Lerp(OverlayTextures.Mute(zoneColor), Color.white, LightenToWhite);
     }
 
     // Smoothstep on pixels per cell, so UI scale and resolution do not skew the thresholds.
