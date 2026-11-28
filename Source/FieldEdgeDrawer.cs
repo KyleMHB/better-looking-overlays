@@ -1,0 +1,308 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Verse;
+
+namespace BetterLookingOverlays;
+
+// Draws a cell list as one merged outline mesh. Meshes are cached by the shape of the cell set
+// (an order-independent hash relative to its bounding box), so a preview that moves without changing
+// shape, or a ring drawn every frame, reuses its mesh and only pays for the hash.
+public static class FieldEdgeDrawer
+{
+    private const int MaxCachedMeshes = 64;
+
+    private struct ShapeKey : System.IEquatable<ShapeKey>
+    {
+        public ulong sum;
+        public ulong xor;
+        public int count;
+        public int width;
+        public int height;
+        public int mapOrigin; // only set when the shape touches the map edge, where vanilla drops sides
+        public float depth;
+
+        public bool Equals(ShapeKey o) => sum == o.sum && xor == o.xor && count == o.count && width == o.width
+            && height == o.height && mapOrigin == o.mapOrigin && depth == o.depth;
+
+        public override bool Equals(object obj) => obj is ShapeKey o && Equals(o);
+
+        public override int GetHashCode() => (sum ^ (xor * 31UL)).GetHashCode() ^ count ^ (mapOrigin * 7919);
+    }
+
+    private class Entry
+    {
+        public Mesh mesh;
+        public Mesh fill;
+        public bool fillBuilt;
+        public int lastUsedFrame;
+    }
+
+    private static readonly Dictionary<ShapeKey, Entry> cache = new Dictionary<ShapeKey, Entry>();
+    private static readonly List<Vector3> verts = new List<Vector3>();
+    private static readonly List<Vector3> uvs = new List<Vector3>();
+    private static readonly List<int> tris = new List<int>();
+    private static readonly ListShape listShape = new ListShape();
+
+    // fillAlpha > 0 also tints every cell in the set, scaled by the caller's own alpha.
+    public static void Draw(List<IntVec3> cells, Map map, Color color, float depth, Texture2D texture, float y, int renderQueue, float fillAlpha = 0f)
+    {
+        int count = cells.Count;
+        if (count == 0)
+        {
+            return;
+        }
+
+        int minX = int.MaxValue, minZ = int.MaxValue, maxX = int.MinValue, maxZ = int.MinValue;
+        for (int i = 0; i < count; i++)
+        {
+            IntVec3 c = cells[i];
+            if (c.x < minX) minX = c.x;
+            if (c.z < minZ) minZ = c.z;
+            if (c.x > maxX) maxX = c.x;
+            if (c.z > maxZ) maxZ = c.z;
+        }
+
+        ShapeKey key = new ShapeKey { count = count, width = maxX - minX + 1, height = maxZ - minZ + 1, depth = depth };
+        for (int i = 0; i < count; i++)
+        {
+            ulong h = Mix((uint)(cells[i].x - minX) | ((ulong)(uint)(cells[i].z - minZ) << 32));
+            key.sum += h;
+            key.xor ^= h;
+        }
+        IntVec3 size = map.Size;
+        if (minX <= 0 || minZ <= 0 || maxX >= size.x - 1 || maxZ >= size.z - 1)
+        {
+            key.mapOrigin = minX * 100003 + minZ + 1;
+        }
+
+        int frame = Time.frameCount;
+        if (!cache.TryGetValue(key, out Entry entry))
+        {
+            entry = new Entry { mesh = Build(cells, map, minX, minZ, maxX, maxZ, depth) };
+            if (cache.Count >= MaxCachedMeshes)
+            {
+                EvictOldest();
+            }
+            cache[key] = entry;
+        }
+        entry.lastUsedFrame = frame;
+        if (entry.mesh == null)
+        {
+            return;
+        }
+
+        Matrix4x4 matrix = Matrix4x4.TRS(new Vector3(minX, y, minZ), Quaternion.identity, Vector3.one);
+        if (fillAlpha > 0f)
+        {
+            if (!entry.fillBuilt)
+            {
+                entry.fill = BuildFill(cells, map, minX, minZ, maxX, maxZ);
+                entry.fillBuilt = true;
+            }
+            if (entry.fill != null)
+            {
+                Color fillColor = color;
+                fillColor.a *= fillAlpha;
+                Material fillMaterial = MaterialPool.MatFrom(BaseContent.WhiteTex, ShaderDatabase.Transparent, Quantise(fillColor), renderQueue);
+                Graphics.DrawMesh(entry.fill, matrix, fillMaterial, 0);
+            }
+        }
+
+        Material material = MaterialPool.MatFrom(texture, ShaderDatabase.Transparent, Quantise(color), renderQueue);
+        Graphics.DrawMesh(entry.mesh, matrix, material, 0);
+    }
+
+    // One quad per cell, relative to the bounding-box origin like the outline.
+    private static Mesh BuildFill(List<IntVec3> cells, Map map, int minX, int minZ, int maxX, int maxZ)
+    {
+        listShape.Reset(map, minX, minZ, maxX, maxZ);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            listShape.Add(cells[i]);
+        }
+
+        verts.Clear();
+        uvs.Clear();
+        tris.Clear();
+        for (int i = 0; i < cells.Count; i++)
+        {
+            IntVec3 c = cells[i];
+            if (!c.InBounds(map) || !listShape.TryMarkEmitted(c))
+            {
+                continue;
+            }
+            float x = c.x - minX;
+            float z = c.z - minZ;
+            int start = verts.Count;
+            verts.Add(new Vector3(x, 0f, z));
+            verts.Add(new Vector3(x, 0f, z + 1f));
+            verts.Add(new Vector3(x + 1f, 0f, z + 1f));
+            verts.Add(new Vector3(x + 1f, 0f, z));
+            uvs.Add(new Vector3(0f, 0f, 0f));
+            uvs.Add(new Vector3(0f, 1f, 0f));
+            uvs.Add(new Vector3(1f, 1f, 0f));
+            uvs.Add(new Vector3(1f, 0f, 0f));
+            tris.Add(start);
+            tris.Add(start + 1);
+            tris.Add(start + 2);
+            tris.Add(start);
+            tris.Add(start + 2);
+            tris.Add(start + 3);
+        }
+        if (verts.Count == 0)
+        {
+            return null;
+        }
+
+        Mesh mesh = NewMesh("BLO.FieldFill");
+        mesh.SetVertices(verts);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    private static Mesh Build(List<IntVec3> cells, Map map, int minX, int minZ, int maxX, int maxZ, float depth)
+    {
+        listShape.Reset(map, minX, minZ, maxX, maxZ);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            listShape.Add(cells[i]);
+        }
+
+        verts.Clear();
+        uvs.Clear();
+        tris.Clear();
+        Vector3 origin = new Vector3(minX, 0f, minZ);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            IntVec3 c = cells[i];
+            if (c.InBounds(map) && listShape.TryMarkEmitted(c))
+            {
+                OutlineGeometry.AddCellEdges(listShape, c.x, c.z, depth, 0f, origin, verts, uvs, tris);
+            }
+        }
+        if (verts.Count == 0)
+        {
+            return null;
+        }
+
+        Mesh mesh = NewMesh("BLO.FieldEdges");
+        mesh.SetVertices(verts);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    // Large areas (a home area over most of the map) pass the 16-bit index limit.
+    private static Mesh NewMesh(string name)
+    {
+        Mesh mesh = new Mesh { name = name };
+        if (verts.Count > 65000)
+        {
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        }
+        return mesh;
+    }
+
+    private static void EvictOldest()
+    {
+        ShapeKey oldest = default;
+        int oldestFrame = int.MaxValue;
+        foreach (KeyValuePair<ShapeKey, Entry> pair in cache)
+        {
+            if (pair.Value.lastUsedFrame < oldestFrame)
+            {
+                oldestFrame = pair.Value.lastUsedFrame;
+                oldest = pair.Key;
+            }
+        }
+        if (cache.TryGetValue(oldest, out Entry entry))
+        {
+            if (entry.mesh != null)
+            {
+                Object.Destroy(entry.mesh);
+            }
+            if (entry.fill != null)
+            {
+                Object.Destroy(entry.fill);
+            }
+            cache.Remove(oldest);
+        }
+    }
+
+    // Callers such as room highlights pulse their alpha every frame; quantising keeps the material pool small.
+    private static Color Quantise(Color c)
+    {
+        return new Color(Mathf.Round(c.r * 32f) / 32f, Mathf.Round(c.g * 32f) / 32f, Mathf.Round(c.b * 32f) / 32f, Mathf.Round(c.a * 32f) / 32f);
+    }
+
+    private static ulong Mix(ulong v)
+    {
+        v ^= v >> 33;
+        v *= 0xff51afd7ed558ccdUL;
+        v ^= v >> 33;
+        v *= 0xc4ceb9fe1a85ec53UL;
+        v ^= v >> 33;
+        return v;
+    }
+
+    // Occupancy over the bounding box plus a one-cell margin. 0 = empty, 1 = in the set, 2 = edges already emitted.
+    private class ListShape : CellShape
+    {
+        private byte[] grid = new byte[256];
+        private int originX, originZ, width, height;
+        private Map map;
+
+        public void Reset(Map map, int minX, int minZ, int maxX, int maxZ)
+        {
+            this.map = map;
+            originX = minX - 1;
+            originZ = minZ - 1;
+            width = maxX - minX + 3;
+            height = maxZ - minZ + 3;
+            int size = width * height;
+            if (grid.Length < size)
+            {
+                grid = new byte[size];
+            }
+            else
+            {
+                System.Array.Clear(grid, 0, size);
+            }
+        }
+
+        public void Add(IntVec3 c)
+        {
+            grid[(c.z - originZ) * width + (c.x - originX)] = 1;
+        }
+
+        // Duplicate cells in a caller's list would otherwise emit the same edges twice.
+        public bool TryMarkEmitted(IntVec3 c)
+        {
+            int i = (c.z - originZ) * width + (c.x - originX);
+            if (grid[i] != 1)
+            {
+                return false;
+            }
+            grid[i] = 2;
+            return true;
+        }
+
+        public override bool Inside(int x, int z)
+        {
+            if (x < 0 || z < 0 || x >= map.Size.x || z >= map.Size.z)
+            {
+                return true;
+            }
+            int lx = x - originX;
+            int lz = z - originZ;
+            if (lx < 0 || lz < 0 || lx >= width || lz >= height)
+            {
+                return false;
+            }
+            return grid[lz * width + lx] != 0;
+        }
+    }
+}

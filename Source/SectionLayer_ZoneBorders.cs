@@ -1,0 +1,79 @@
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace BetterLookingOverlays;
+
+// Draws every zone's border and inward glow over vanilla's faint fill (SectionLayer_Zones, alpha 0.09).
+// The game finds SectionLayer subclasses by reflection, so this needs no registration.
+public class SectionLayer_ZoneBorders : SectionLayer
+{
+    public const int RenderQueue = 3601;
+
+    private readonly ZoneShape shape = new ZoneShape();
+
+    public SectionLayer_ZoneBorders(Section section) : base(section)
+    {
+        relevantChangeTypes = MapMeshFlagDefOf.Zone;
+    }
+
+    // Same conditions as vanilla's zone layer.
+    public override bool Visible =>
+        DebugViewSettings.drawWorldOverlays
+        && !WorldComponent_GravshipController.CutsceneInProgress
+        && !WorldComponent_GravshipController.GravshipRenderInProgess;
+
+    public override void DrawLayer()
+    {
+        if (OverlayDrawHandler.ShouldDrawZones)
+        {
+            base.DrawLayer();
+        }
+    }
+
+    public override void Regenerate()
+    {
+        ClearSubMeshes(MeshParts.All);
+        Map map = Map;
+        ZoneManager zoneManager = map.zoneManager;
+        float y = AltitudeLayer.Zone.AltitudeFor(1f);
+        CellRect rect = section.CellRect;
+        rect.ClipInsideMap(map);
+        shape.map = map;
+        foreach (IntVec3 c in rect)
+        {
+            Zone zone = zoneManager.ZoneAt(c);
+            if (zone == null || zone.Hidden)
+            {
+                continue;
+            }
+            shape.zone = zone;
+            LayerSubMesh subMesh = GetSubMesh(MaterialFor(zone));
+            OutlineGeometry.AddCellEdges(shape, c.x, c.z, OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
+                y, Vector3.zero, subMesh.verts, subMesh.uvs, subMesh.tris);
+        }
+        shape.zone = null;
+        FinalizeMesh(MeshParts.All);
+    }
+
+    // Zone colours carry a low fill alpha; the border uses the colour at full strength.
+    private static Material MaterialFor(Zone zone)
+    {
+        Color color = zone.color;
+        color.a = 1f;
+        color = OverlayTextures.Mute(color);
+        return MaterialPool.MatFrom(OverlayTextures.ZoneBorderGlow, ShaderDatabase.Transparent, color, RenderQueue);
+    }
+
+    private class ZoneShape : CellShape
+    {
+        public Map map;
+        public Zone zone;
+
+        public override bool Inside(int x, int z)
+        {
+            IntVec3 c = new IntVec3(x, 0, z);
+            return !c.InBounds(map) || map.zoneManager.ZoneAt(c) == zone;
+        }
+    }
+}
