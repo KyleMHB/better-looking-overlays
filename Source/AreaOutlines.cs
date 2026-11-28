@@ -7,7 +7,7 @@ using Verse;
 namespace BetterLookingOverlays;
 
 // Draws areas (home, allowed areas, roof areas, ...) with the zone look instead of vanilla's
-// 33% cell fill (ours is lighter, see AreaFillAlpha). Vanilla's own CellBoolDrawer dirty flag tells us when the area's cells changed:
+// 33% cell fill (ours is lighter, see the area fill setting). Vanilla's own CellBoolDrawer dirty flag tells us when the area's cells changed:
 // we never run that drawer, so the flag stays set until we consume it.
 public static class AreaOutlines
 {
@@ -50,7 +50,7 @@ public static class AreaOutlines
 
         FieldEdgeDrawer.Draw(state.cells, area.Map, OverlayTextures.Mute(area.Color),
             OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth, OverlayTextures.ZoneBorderGlow,
-            AltitudeLayer.MapDataOverlay.AltitudeFor(), RenderQueue, OverlayTextures.AreaFillAlpha);
+            AltitudeLayer.MapDataOverlay.AltitudeFor(), RenderQueue, BetterLookingOverlaysMod.Settings.areaFill);
     }
 
     // Vanilla's area render queue.

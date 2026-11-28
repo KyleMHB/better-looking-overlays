@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <BetterLookingOverlays_SettingsCategory>Better Looking Overlays</BetterLookingOverlays_SettingsCategory>
+  <BetterLookingOverlays_ZoneFill>Zone fill</BetterLookingOverlays_ZoneFill>
+  <BetterLookingOverlays_OverlayFill>Other overlay fill</BetterLookingOverlays_OverlayFill>
+  <BetterLookingOverlays_AreaFill>Area fill</BetterLookingOverlays_AreaFill>
 </LanguageData>
