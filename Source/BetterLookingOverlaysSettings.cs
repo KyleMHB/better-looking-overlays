@@ -18,9 +18,19 @@ public class BetterLookingOverlaysSettings : ModSettings
     public float overlayFill = DefaultOverlayFill;
     public float areaFill = DefaultAreaFill;
 
+    // Fill patterns: off by default. Choices are pattern names keyed by zone class full name; a missing key means the type's default.
+    public bool fillPatterns;
+    public System.Collections.Generic.Dictionary<string, string> zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
+
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref fillPatterns, "fillPatterns", false);
+        Scribe_Collections.Look(ref zonePatterns, "zonePatterns", LookMode.Value, LookMode.Value);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit && zonePatterns == null)
+        {
+            zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
+        }
         Scribe_Values.Look(ref zoneFill, "zoneFill", DefaultZoneFill);
         Scribe_Values.Look(ref overlayFill, "overlayFill", DefaultOverlayFill);
         Scribe_Values.Look(ref areaFill, "areaFill", DefaultAreaFill);

@@ -4,4 +4,16 @@
   <BetterLookingOverlays_ZoneFill>Zone fill</BetterLookingOverlays_ZoneFill>
   <BetterLookingOverlays_OverlayFill>Other overlay fill</BetterLookingOverlays_OverlayFill>
   <BetterLookingOverlays_AreaFill>Area fill</BetterLookingOverlays_AreaFill>
+  <BetterLookingOverlays_FillPatterns>Fill patterns</BetterLookingOverlays_FillPatterns>
+  <BetterLookingOverlays_FillPatternsTip>Draw a pattern in each zone type's fill. Choose the pattern for each type below.</BetterLookingOverlays_FillPatternsTip>
+  <BetterLookingOverlays_Pattern_None>None</BetterLookingOverlays_Pattern_None>
+  <BetterLookingOverlays_Pattern_Diagonal>Diagonal</BetterLookingOverlays_Pattern_Diagonal>
+  <BetterLookingOverlays_Pattern_Crosshatch>Crosshatch</BetterLookingOverlays_Pattern_Crosshatch>
+  <BetterLookingOverlays_Pattern_Dots>Dots</BetterLookingOverlays_Pattern_Dots>
+  <BetterLookingOverlays_Pattern_Horizontal>Horizontal</BetterLookingOverlays_Pattern_Horizontal>
+  <BetterLookingOverlays_Pattern_Waves>Waves</BetterLookingOverlays_Pattern_Waves>
+  <BetterLookingOverlays_ZoneType_Growing>Growing zone</BetterLookingOverlays_ZoneType_Growing>
+  <BetterLookingOverlays_ZoneType_Stockpile>Stockpile zone</BetterLookingOverlays_ZoneType_Stockpile>
+  <BetterLookingOverlays_ZoneType_Dumping>Dumping stockpile zone</BetterLookingOverlays_ZoneType_Dumping>
+  <BetterLookingOverlays_ZoneType_Fishing>Fishing zone</BetterLookingOverlays_ZoneType_Fishing>
 </LanguageData>
