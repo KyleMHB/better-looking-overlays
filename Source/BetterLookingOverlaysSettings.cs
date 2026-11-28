@@ -39,6 +39,19 @@ public class BetterLookingOverlaysSettings : ModSettings
     public bool fillPatterns;
     public System.Collections.Generic.Dictionary<string, string> zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
 
+    // Back to the shipped look: every option off or at its default, and every type on its default pattern.
+    public void ResetToDefaults()
+    {
+        zoneFill = DefaultZoneFill;
+        overlayFill = DefaultOverlayFill;
+        areaFill = DefaultAreaFill;
+        lineStyle = LineStyle.Solid;
+        roundedCorners = false;
+        fillPatterns = false;
+        floorLabels = false;
+        zonePatterns = new System.Collections.Generic.Dictionary<string, string>();
+    }
+
     public override void ExposeData()
     {
         base.ExposeData();
