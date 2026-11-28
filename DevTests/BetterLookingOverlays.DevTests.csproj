@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BetterLookingOverlays.DevTests</AssemblyName>
+    <RootNamespace>BetterLookingOverlays.DevTests</RootNamespace>
+    <OutputPath>..\work\devtests\</OutputPath>
+    <DevTestsProductionDll>..\1.7\Assemblies\BetterLookingOverlays.dll</DevTestsProductionDll>
+    <!-- The shared harness is a sibling checkout (Rimworld\RimWorldDevTests); RIMWORLD_DEV_TESTS_ROOT overrides it, for example in a git worktree. -->
+    <RimWorldDevTestsProps Condition="'$(RimWorldDevTestsProps)' == '' And '$(RIMWORLD_DEV_TESTS_ROOT)' != ''">$(RIMWORLD_DEV_TESTS_ROOT)\RimWorldDevTests.props</RimWorldDevTestsProps>
+    <RimWorldDevTestsProps Condition="'$(RimWorldDevTestsProps)' == ''">..\..\RimWorldDevTests\RimWorldDevTests.props</RimWorldDevTestsProps>
+  </PropertyGroup>
+  <Import Project="$(RimWorldDevTestsProps)" />
+</Project>
