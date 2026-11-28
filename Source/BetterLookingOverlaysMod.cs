@@ -38,6 +38,7 @@ public class BetterLookingOverlaysMod : Mod
         Settings.areaFill = FillSlider(listing, "BetterLookingOverlays_AreaFill", Settings.areaFill);
 
         LineStyleRows(listing);
+        ZonePatterns.DoSettings(listing);
         DoFloorLabelsRow(listing);
 
         listing.End();
