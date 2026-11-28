@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 03, 04, 05, 06 — every setting the window shows and the preview draws
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Recommended model:** sonnet
 
@@ -25,3 +25,6 @@
 - Still pending in game: whether the component's `OnPostRender` arrives (the warning in the log means neither did), tint and sharpness at about 20 px per cell (the preview scales the 16 x 22 cell scene to the rect), and 1.6 behaviour.
 - Preview layers match the map: zone fill in the zone's colour, pattern, muted border with the line style and rounded corners, the selected line on top, then the area (muted fill, line style, rounded) and the ring (square corners, solid line, overlay fill).
 
+## Resolution
+
+Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.

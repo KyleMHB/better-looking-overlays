@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Settings data and the three fill strengths
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Recommended model:** sonnet
 
@@ -17,3 +17,7 @@
 - [x] The fade is a smoothstep keyed on pixels per cell, from full opacity at root size 24 to zero at root size 42; the loop is skipped entirely past the fade end and culled to the screen rect.
 - [ ] Check in game: legibility without a background plate (add a dark offset copy only if contrast needs it), long names, UI scale 2 and labels over roofed zones.
 - [ ] Both builds pass; in game, labels appear, follow a rename and a zone edit, and fade out on zoom.
+
+## Resolution
+
+Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.

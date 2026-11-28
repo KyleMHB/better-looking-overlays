@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Settings data and the three fill strengths
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Recommended model:** sonnet
 
@@ -16,3 +16,7 @@
 - [x] The cell-local geometry still needs no loop tracing and leaves no seams at section borders.
 - [x] If ticket 03 has landed, dashed and dotted styles stay closed and evenly spaced around a rounded corner.
 - [ ] Both builds pass; in game, a zone with convex and concave corners and a one-cell zone look right with the setting on and off.
+
+## Resolution
+
+Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.

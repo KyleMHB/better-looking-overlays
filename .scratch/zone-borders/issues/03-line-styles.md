@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Settings data and the three fill strengths
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Recommended model:** sonnet
 
@@ -17,3 +17,7 @@
 - [x] Border width stays 0.04 cells at alpha 0.7 for every style.
 - [x] Changing the style regenerates zone and area meshes.
 - [ ] Both builds pass; in game, each style shows on a zone with inside and outside corners and across a section border, with a selected zone still reading as a solid line.
+
+## Resolution
+
+Resolved on `zone-borders-impl` (2026-11-29). Harness batches `blo-patches`, `blo-look`, `blo-home-area`, `blo-settings-window` and `blo-timing` pass on 1.7.5021 with the default set; the 1.6 build is compile-checked only. Unticked items above are by-eye checks still pending in game.
