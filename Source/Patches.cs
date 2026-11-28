@@ -31,20 +31,104 @@ public static class GenDraw_DrawFieldEdges_Patch
         Zone selectedZone = Find.Selector.SelectedZone;
         if (selectedZone != null && selectedZone.Map == map && cells == selectedZone.Cells)
         {
-            Color zoneColor = selectedZone.color;
-            zoneColor.a = 1f;
-            zoneColor = Color.Lerp(OverlayTextures.Mute(zoneColor), Color.white, 0.3f);
-            FieldEdgeDrawer.Draw(cells, map, zoneColor, OverlayTextures.SelectedZoneWidth, OverlayTextures.Line,
-                AltitudeLayer.Zone.AltitudeFor(2f), SectionLayer_ZoneBorders.RenderQueue + 1,
+            FieldEdgeDrawer.Draw(cells, map, OverlayTextures.SelectedLineColor(selectedZone.color), OverlayTextures.SelectedZoneWidth,
+                OverlayTextures.Line, AltitudeLayer.Zone.AltitudeFor(2f), SectionLayer_ZoneBorders.RenderQueue + 1,
                 cornerRadius: BetterLookingOverlaysMod.Settings.ZoneCornerRadius);
             return false;
         }
 
-        // Vanilla's per-colour altitude jitter, so overlapping overlays of different colours keep their order.
-        float y = AltitudeLayer.MetaOverlays.AltitudeFor() + Rand.ValueSeeded(color.ToOpaque().GetHashCode()) * Altitudes.AltInc / 10f;
-        // Same look as an unselected zone: border, inward glow and a faint fill.
-        FieldEdgeDrawer.Draw(cells, map, OverlayTextures.Mute(color), OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
-            OverlayTextures.ZoneBorderGlow, y, renderQueue, BetterLookingOverlaysMod.Settings.overlayFill);
+        OverlayLook.Draw(cells, map, color, renderQueue);
+        return false;
+    }
+}
+
+// The look of every overlay that is not a zone or an area. Shared by field edges and radius rings.
+public static class OverlayLook
+{
+    private const float Depth = OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth;
+
+    // Vanilla's per-colour altitude jitter, so overlapping overlays of different colours keep their order.
+    private static float Altitude(Color color) =>
+        AltitudeLayer.MetaOverlays.AltitudeFor() + Rand.ValueSeeded(color.ToOpaque().GetHashCode()) * Altitudes.AltInc / 10f;
+
+    // Same look as an unselected zone: border, inward glow and a faint fill.
+    public static void Draw(List<IntVec3> cells, Map map, Color color, int renderQueue,
+        FieldEdgeDrawer.ShapeHandle handle = null)
+    {
+        FieldEdgeDrawer.Draw(cells, map, OverlayTextures.Mute(color), Depth, OverlayTextures.ZoneBorderGlow, Altitude(color),
+            renderQueue, BetterLookingOverlaysMod.Settings.overlayFill, 0f, handle);
+    }
+
+    public static bool TryDrawCached(FieldEdgeDrawer.ShapeHandle handle, Color color, int renderQueue)
+    {
+        return FieldEdgeDrawer.TryDrawCached(handle, 0, OverlayTextures.Mute(color), Depth, OverlayTextures.ZoneBorderGlow,
+            Altitude(color), renderQueue, BetterLookingOverlaysMod.Settings.overlayFill);
+    }
+}
+
+// A radius ring has the same shape wherever it is centred, so rings are cached by their cell count and a ring
+// drawn every frame (a turret or ability range) costs no hashing. Rings with a predicate, or touching the map edge
+// (where vanilla's edge handling makes the shape depend on the position), take the normal path.
+[HarmonyPatch(typeof(GenDraw), nameof(GenDraw.DrawRadiusRing),
+    new[] { typeof(IntVec3), typeof(float), typeof(Color), typeof(System.Func<IntVec3, bool>) })]
+public static class GenDraw_DrawRadiusRing_Patch
+{
+    private const int DefaultRenderQueue = 2900;
+
+    private class Ring
+    {
+        public readonly List<IntVec3> offsets = new List<IntVec3>();
+        public readonly FieldEdgeDrawer.ShapeHandle handle = new FieldEdgeDrawer.ShapeHandle();
+        public int minOffsetX = int.MaxValue;
+        public int minOffsetZ = int.MaxValue;
+        public int extent;
+    }
+
+    private static readonly Dictionary<int, Ring> rings = new Dictionary<int, Ring>();
+    private static readonly List<IntVec3> scratch = new List<IntVec3>();
+
+    [HarmonyPriority(Priority.First)]
+    public static bool Prefix(IntVec3 center, float radius, Color color, System.Func<IntVec3, bool> predicate)
+    {
+        Map map = Find.CurrentMap;
+        // Vanilla reports an oversized radius itself.
+        if (VanillaOverlayOptOut.IsActive || predicate != null || map == null || radius > GenRadial.MaxRadialPatternRadius)
+        {
+            return true;
+        }
+        int count = GenRadial.NumCellsInRadius(radius);
+        if (!rings.TryGetValue(count, out Ring ring))
+        {
+            ring = new Ring();
+            for (int i = 0; i < count; i++)
+            {
+                IntVec3 o = GenRadial.RadialPattern[i];
+                ring.offsets.Add(o);
+                ring.minOffsetX = Mathf.Min(ring.minOffsetX, o.x);
+                ring.minOffsetZ = Mathf.Min(ring.minOffsetZ, o.z);
+                ring.extent = Mathf.Max(ring.extent, Mathf.Max(Mathf.Abs(o.x), Mathf.Abs(o.z)));
+            }
+            rings[count] = ring;
+        }
+
+        // Strictly inside the map, so the shape key never depends on the position.
+        bool interior = center.x - ring.extent >= 1 && center.z - ring.extent >= 1
+            && center.x + ring.extent <= map.Size.x - 2 && center.z + ring.extent <= map.Size.z - 2;
+        if (interior)
+        {
+            ring.handle.minX = center.x + ring.minOffsetX;
+            ring.handle.minZ = center.z + ring.minOffsetZ;
+            if (OverlayLook.TryDrawCached(ring.handle, color, DefaultRenderQueue))
+            {
+                return false;
+            }
+        }
+        scratch.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            scratch.Add(center + ring.offsets[i]);
+        }
+        OverlayLook.Draw(scratch, map, color, DefaultRenderQueue, interior ? ring.handle : null);
         return false;
     }
 }

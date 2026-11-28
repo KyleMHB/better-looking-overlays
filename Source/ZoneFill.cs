@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -21,34 +23,58 @@ public static class ZoneFill
         return material;
     }
 
-    // Rebuilds every zone mesh, for settings baked into them at generation (the border line style).
-    public static void RebuildZoneMeshes()
+    // Counts every settings change that rebakes the zone meshes (fill, line style, corners, patterns), so a
+    // cache of what the settings looked like can compare one number.
+    public static int Revision { get; private set; }
+
+    public static void NoteSettingsChanged() => Revision++;
+
+    // Rebuilds every zone mesh, for settings baked into them at generation (line style, corners, patterns).
+    // A changed fill also needs the zones' cached material dropped.
+    public static void Rebuild(bool dropMaterials = false)
     {
+        NoteSettingsChanged();
         if (Current.ProgramState != ProgramState.Playing)
         {
             return;
         }
         foreach (Map map in Find.Maps)
         {
+            if (dropMaterials)
+            {
+                foreach (Zone zone in map.zoneManager.AllZones)
+                {
+                    materialRef(zone) = null;
+                }
+            }
             map.mapDrawer.WholeMapChanged(MapMeshFlagDefOf.Zone);
         }
     }
 
-    // Zones cache their material, so a changed fill needs it dropped and the zone meshes rebuilt.
-    public static void Apply()
+    public static void RebuildZoneMeshes() => Rebuild();
+
+    public static void Apply() => Rebuild(true);
+
+    private static readonly Dictionary<Type, bool> vanillaMaterial = new Dictionary<Type, bool>();
+
+    // A zone type from another mod that overrides CreateMaterial has its own look; leave that alone.
+    public static bool UsesVanillaMaterial(Zone zone)
     {
-        if (Current.ProgramState != ProgramState.Playing)
+        Type type = zone.GetType();
+        if (!vanillaMaterial.TryGetValue(type, out bool vanilla))
         {
-            return;
-        }
-        foreach (Map map in Find.Maps)
-        {
-            foreach (Zone zone in map.zoneManager.AllZones)
+            vanilla = true;
+            for (Type t = type; t != null && t != typeof(Zone); t = t.BaseType)
             {
-                materialRef(zone) = null;
+                if (AccessTools.DeclaredMethod(t, "CreateMaterial") != null && t.Assembly != typeof(Zone).Assembly)
+                {
+                    vanilla = false;
+                    break;
+                }
             }
-            map.mapDrawer.WholeMapChanged(MapMeshFlagDefOf.Zone);
+            vanillaMaterial[type] = vanilla;
         }
+        return vanilla;
     }
 }
 
@@ -57,6 +83,9 @@ public static class Zone_CreateMaterial_Patch
 {
     public static void Postfix(Zone __instance, ref Material __result)
     {
-        __result = ZoneFill.MaterialFor(__instance);
+        if (ZoneFill.UsesVanillaMaterial(__instance))
+        {
+            __result = ZoneFill.MaterialFor(__instance);
+        }
     }
 }

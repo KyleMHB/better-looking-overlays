@@ -101,10 +101,10 @@ public sealed class LookBatch : Batch
             Row(room.minX + 2, room.minZ + 20, null);
             Look(room.minX, room.minZ + 9, 36, 20, 12f);
             OverlayProbe.Settings.fillPatterns = true;
-            ZonePatterns.Apply();
+            ZoneFill.RebuildZoneMeshes();
             foreach (var w in OverlayProbe.Shoot(ctx, "patterns-on", shots)) yield return w;
             OverlayProbe.Settings.fillPatterns = false;
-            ZonePatterns.Apply();
+            ZoneFill.RebuildZoneMeshes();
             Finish(ctx, "look.fill-patterns", shots, 1, "dots on growing, crosshatch on stockpile, diagonal on dumping stockpile, waves on fishing");
 
             // ---- floor labels, near and far ----------------------------------------------------------------------------

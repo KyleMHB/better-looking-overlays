@@ -164,7 +164,7 @@ public static class OutlineGeometry
         return n * Mathf.Cos(angle) + e * Mathf.Sin(angle);
     }
 
-    // The cell's fill: its square, with each convex corner cut to the arc when radius > 0.
+    // The cell's fill: its square (a plain quad at radius 0), with each convex corner cut to the arc when radius > 0.
     // Same cell-local rule as the edges, so fill, glow and border round together.
     public static void AddCellFill(CellShape shape, int x, int z, float y, Vector3 origin, float radius,
         List<Vector3> verts, List<Vector3> uvs, List<int> tris)
@@ -173,6 +173,25 @@ public static class OutlineGeometry
         // UVs are the position in the cell, 0..1, so a pattern texture tiles on the world grid.
         Vector3 cellMin = centre - new Vector3(0.5f, 0f, 0.5f);
         int start = verts.Count;
+        if (radius <= 0f)
+        {
+            // Square corners need no fan: one quad, clockwise from the south-west corner.
+            verts.Add(cellMin);
+            verts.Add(cellMin + new Vector3(0f, 0f, 1f));
+            verts.Add(cellMin + new Vector3(1f, 0f, 1f));
+            verts.Add(cellMin + new Vector3(1f, 0f, 0f));
+            uvs.Add(new Vector3(0f, 0f, 0f));
+            uvs.Add(new Vector3(0f, 1f, 0f));
+            uvs.Add(new Vector3(1f, 1f, 0f));
+            uvs.Add(new Vector3(1f, 0f, 0f));
+            tris.Add(start);
+            tris.Add(start + 1);
+            tris.Add(start + 2);
+            tris.Add(start);
+            tris.Add(start + 2);
+            tris.Add(start + 3);
+            return;
+        }
         verts.Add(centre);
         uvs.Add(new Vector3(0.5f, 0.5f, 0f));
         for (int side = 0; side < 4; side++)
@@ -185,7 +204,7 @@ public static class OutlineGeometry
             Vector3 e = new Vector3(ex, 0f, ez);
             // The +e end of each side, so the corners come out clockwise.
             Vector3 corner = centre + 0.5f * (n + e);
-            if (radius > 0f && !shape.Inside(x + nx, z + nz) && !shape.Inside(x + ex, z + ez))
+            if (!shape.Inside(x + nx, z + nz) && !shape.Inside(x + ex, z + ez))
             {
                 Vector3 arcCentre = corner - radius * (n + e);
                 for (int k = 0; k <= ArcSegments; k++)

@@ -57,6 +57,7 @@ public static class ZonePatterns
             settings.zonePatterns = new Dictionary<string, string>();
         }
         settings.zonePatterns[key] = pattern.ToString();
+        ZoneFill.NoteSettingsChanged();
     }
 
     public static string KeyFor(Zone zone)
@@ -130,19 +131,6 @@ public static class ZonePatterns
         return assembly.GetName().Name;
     }
 
-    // Patterns are baked into the zone meshes, so a change needs them rebuilt.
-    public static void Apply()
-    {
-        if (Current.ProgramState != ProgramState.Playing)
-        {
-            return;
-        }
-        foreach (Map map in Find.Maps)
-        {
-            map.mapDrawer.WholeMapChanged(MapMeshFlagDefOf.Zone);
-        }
-    }
-
     // Settings window block: the toggle, and while it is on the per-type choices.
     public static void DoSettings(Listing_Standard listing)
     {
@@ -153,7 +141,8 @@ public static class ZonePatterns
         if (enabled != before)
         {
             BetterLookingOverlaysMod.Settings.fillPatterns = enabled;
-            Apply();
+            // Patterns are baked into the zone meshes, so a change needs them rebuilt.
+            ZoneFill.RebuildZoneMeshes();
         }
         if (!enabled)
         {
@@ -165,7 +154,7 @@ public static class ZonePatterns
             Rect row = listing.GetRect(28f);
             Rect label = new Rect(row.x, row.y, row.width - 168f, row.height);
             Rect button = new Rect(row.xMax - 160f, row.y, 160f, row.height);
-            string text = entry.modName == null ? entry.label : entry.label + " (" + entry.modName + ")";
+            string text = entry.modName == null ? entry.label : "BetterLookingOverlays_ZoneTypeWithMod".Translate(entry.label, entry.modName).ToString();
             Widgets.Label(label, text);
             if (Widgets.ButtonText(button, PatternLabel(PatternFor(entry.key))))
             {
@@ -177,7 +166,7 @@ public static class ZonePatterns
                     options.Add(new FloatMenuOption(PatternLabel(chosen), () =>
                     {
                         SetPattern(key, chosen);
-                        Apply();
+                        ZoneFill.RebuildZoneMeshes();
                     }));
                 }
                 Find.WindowStack.Add(new FloatMenu(options));

@@ -61,13 +61,7 @@ public static class FloorLabels
             return;
         }
 
-        GameFont oldFont = Text.Font;
-        TextAnchor oldAnchor = Text.Anchor;
-        bool oldWrap = Text.WordWrap;
-        Color oldColor = GUI.color;
-        Text.Font = GameFont.Tiny;
-        Text.Anchor = TextAnchor.UpperLeft;
-        Text.WordWrap = false;
+        using var textScope = new TextScope();
 
         List<Zone> zones = map.zoneManager.AllZones;
         Rect screen = new Rect(0f, 0f, UI.screenWidth, UI.screenHeight);
@@ -98,11 +92,35 @@ public static class FloorLabels
             GUI.color = color;
             Widgets.Label(rect, text);
         }
+    }
 
-        Text.Font = oldFont;
-        Text.Anchor = oldAnchor;
-        Text.WordWrap = oldWrap;
-        GUI.color = oldColor;
+    // Label text style (tiny, top-left, no wrap) for the scope's lifetime; the caller's font, anchor, wrap and
+    // GUI colour come back on dispose. Shared with the settings preview.
+    public readonly struct TextScope : System.IDisposable
+    {
+        private readonly GameFont font;
+        private readonly TextAnchor anchor;
+        private readonly bool wrap;
+        private readonly Color color;
+
+        public TextScope()
+        {
+            font = Text.Font;
+            anchor = Text.Anchor;
+            wrap = Text.WordWrap;
+            color = GUI.color;
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.WordWrap = false;
+        }
+
+        public void Dispose()
+        {
+            Text.Font = font;
+            Text.Anchor = anchor;
+            Text.WordWrap = wrap;
+            GUI.color = color;
+        }
     }
 
     // The zone's colour, muted and lightened so it reads on any floor. Shared with the settings preview.
@@ -122,23 +140,27 @@ public static class FloorLabels
         return t * t * (3f - 2f * t);
     }
 
-    // Highest z, then lowest x.
+    // Highest z, then lowest x (the top-left cell). Shared with the settings preview.
+    public static IntVec3 AnchorOf(List<IntVec3> cells)
+    {
+        IntVec3 best = cells[0];
+        for (int i = 1; i < cells.Count; i++)
+        {
+            IntVec3 c = cells[i];
+            if (c.z > best.z || (c.z == best.z && c.x < best.x))
+            {
+                best = c;
+            }
+        }
+        return best;
+    }
+
     private static IntVec3 AnchorCell(Zone zone)
     {
         Anchor anchor = anchors.GetOrCreateValue(zone);
         if (!anchor.valid)
         {
-            List<IntVec3> cells = zone.cells;
-            IntVec3 best = cells[0];
-            for (int i = 1; i < cells.Count; i++)
-            {
-                IntVec3 c = cells[i];
-                if (c.z > best.z || (c.z == best.z && c.x < best.x))
-                {
-                    best = c;
-                }
-            }
-            anchor.cell = best;
+            anchor.cell = AnchorOf(zone.cells);
             anchor.valid = true;
         }
         return anchor.cell;
