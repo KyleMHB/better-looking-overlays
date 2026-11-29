@@ -59,7 +59,7 @@ public static class FieldEdgeDrawer
     // Draws the handle's last shape from the cache without touching the cells. False when it cannot (never drawn,
     // the version moved on, the entry was evicted, or the fill is not built yet); the caller then passes the cells to Draw.
     public static bool TryDrawCached(ShapeHandle handle, int version, Color color, float depth, Texture2D texture, float y,
-        int renderQueue, float fillAlpha = 0f, float cornerRadius = 0f)
+        int renderQueue, float fillAlpha = 0f, float cornerRadius = 0f, Texture2D patternTexture = null, float patternAlpha = 0f)
     {
         if (handle == null || !handle.valid || handle.version != version)
         {
@@ -68,21 +68,25 @@ public static class FieldEdgeDrawer
         ShapeKey key = handle.shape;
         key.depth = depth;
         key.radius = cornerRadius;
-        if (!cache.TryGetValue(key, out Entry entry) || (fillAlpha > 0f && !entry.fillBuilt))
+        if (!cache.TryGetValue(key, out Entry entry) || (NeedsFill(fillAlpha, patternTexture) && !entry.fillBuilt))
         {
             return false;
         }
         entry.lastUsedFrame = Time.frameCount;
-        DrawEntry(entry, handle.minX, handle.minZ, color, texture, y, renderQueue, fillAlpha);
+        DrawEntry(entry, handle.minX, handle.minZ, color, texture, y, renderQueue, fillAlpha, null, patternTexture, patternAlpha);
         return true;
     }
+
+    private static bool NeedsFill(float fillAlpha, Texture2D patternTexture) => fillAlpha > 0f || patternTexture != null;
 
     // fillAlpha > 0 also tints every cell in the set, scaled by the caller's own alpha.
     // cornerRadius > 0 rounds the convex corners of the outline and the fill.
     // handle remembers the shape for TryDrawCached at this version.
     // fillTexture replaces the plain fill with a per-cell tile (a zone pattern); null means plain.
+    // patternTexture draws a per-cell tile over the fill at patternAlpha (an area pattern); null means none.
     public static void Draw(List<IntVec3> cells, Map map, Color color, float depth, Texture2D texture, float y, int renderQueue,
-        float fillAlpha = 0f, float cornerRadius = 0f, ShapeHandle handle = null, int version = 0, Texture2D fillTexture = null)
+        float fillAlpha = 0f, float cornerRadius = 0f, ShapeHandle handle = null, int version = 0, Texture2D fillTexture = null,
+        Texture2D patternTexture = null, float patternAlpha = 0f)
     {
         int count = cells.Count;
         if (count == 0)
@@ -132,17 +136,17 @@ public static class FieldEdgeDrawer
             cache[key] = entry;
         }
         entry.lastUsedFrame = Time.frameCount;
-        if (fillAlpha > 0f && !entry.fillBuilt)
+        if (NeedsFill(fillAlpha, patternTexture) && !entry.fillBuilt)
         {
             entry.fill = BuildFill(cells, map, minX, minZ, maxX, maxZ, cornerRadius);
             entry.fillBuilt = true;
         }
-        DrawEntry(entry, minX, minZ, color, texture, y, renderQueue, fillAlpha, fillTexture);
+        DrawEntry(entry, minX, minZ, color, texture, y, renderQueue, fillAlpha, fillTexture, patternTexture, patternAlpha);
     }
 
     // The outline mesh is null when the set has no open side (a home area over the whole map), but the fill still draws.
     private static void DrawEntry(Entry entry, int minX, int minZ, Color color, Texture2D texture, float y, int renderQueue, float fillAlpha,
-        Texture2D fillTexture = null)
+        Texture2D fillTexture = null, Texture2D patternTexture = null, float patternAlpha = 0f)
     {
         Matrix4x4 matrix = Matrix4x4.TRS(new Vector3(minX, y, minZ), Quaternion.identity, Vector3.one);
         if (fillAlpha > 0f && entry.fill != null)
@@ -151,6 +155,13 @@ public static class FieldEdgeDrawer
             fillColor.a *= fillAlpha;
             Material fillMaterial = MaterialPool.MatFrom(fillTexture ?? BaseContent.WhiteTex, ShaderDatabase.Transparent, Quantise(fillColor), renderQueue);
             Graphics.DrawMesh(entry.fill, matrix, fillMaterial, 0);
+        }
+        if (patternTexture != null && entry.fill != null)
+        {
+            Color patternColor = color;
+            patternColor.a = patternAlpha;
+            Material patternMaterial = MaterialPool.MatFrom(patternTexture, ShaderDatabase.Transparent, Quantise(patternColor), renderQueue);
+            Graphics.DrawMesh(entry.fill, matrix, patternMaterial, 0);
         }
         if (entry.mesh != null)
         {
