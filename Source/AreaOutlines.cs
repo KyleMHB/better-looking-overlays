@@ -58,11 +58,13 @@ public static class AreaOutlines
         float depth = OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth;
         Texture2D texture = OverlayTextures.ZoneBorderFor(settings.lineStyle);
         float y = AltitudeLayer.MapDataOverlay.AltitudeFor();
+        FillPattern pattern = ZonePatterns.PatternFor(area);
+        Texture2D patternTexture = pattern == FillPattern.None ? null : PatternTextures.For(pattern);
         if (!FieldEdgeDrawer.TryDrawCached(state.handle, state.version, color, depth, texture, y, RenderQueue,
-                settings.areaFill, settings.ZoneCornerRadius))
+                settings.areaFill, settings.ZoneCornerRadius, patternTexture, ZonePatterns.Alpha))
         {
             FieldEdgeDrawer.Draw(state.cells, area.Map, color, depth, texture, y, RenderQueue, settings.areaFill,
-                settings.ZoneCornerRadius, state.handle, state.version);
+                settings.ZoneCornerRadius, state.handle, state.version, patternTexture: patternTexture, patternAlpha: ZonePatterns.Alpha);
         }
     }
 

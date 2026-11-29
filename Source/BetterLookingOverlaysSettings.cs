@@ -36,7 +36,7 @@ public class BetterLookingOverlaysSettings : ModSettings
     public bool roundedCorners;
     public float ZoneCornerRadius => roundedCorners ? OutlineGeometry.CornerRadius : 0f;
 
-    // Fill patterns: off by default. Choices are pattern names keyed by zone class full name; a missing key means the type's default.
+    // Fill patterns: off by default. Choices are pattern names keyed by zone or area class full name; a missing key means the type's default.
     public bool fillPatterns;
     public Dictionary<string, string> zonePatterns = new Dictionary<string, string>();
     // The selected zone's pattern brightens with its line; off until the player asks.

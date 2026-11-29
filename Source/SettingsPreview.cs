@@ -144,7 +144,7 @@ public static class SettingsPreview
         selected.shape.AddRect(0, 5, 5, 4);
         items.Add(selected);
 
-        Item home = new Item { kind = Kind.Area, color = new Color(0.30f, 0.78f, 0.36f) };
+        Item home = new Item { kind = Kind.Area, color = new Color(0.30f, 0.78f, 0.36f), patternKey = typeof(RimWorld.Area_Home).FullName };
         home.shape.AddRect(6, 0, 10, 4);
         home.shape.AddRect(8, 4, 6, 3);
         items.Add(home);
@@ -353,7 +353,14 @@ public static class SettingsPreview
                 Color fill = muted;
                 fill.a *= settings.areaFill;
                 AddFill(item, radius, fill, 4);
-                AddEdges(item, borderDepth, radius, borderTexture, muted, 5);
+                FillPattern pattern = settings.fillPatterns ? ZonePatterns.PatternFor(item.patternKey) : FillPattern.None;
+                if (pattern != FillPattern.None)
+                {
+                    Color patternColor = muted;
+                    patternColor.a = ZonePatterns.Alpha;
+                    AddPatternFill(item, radius, PatternTextures.For(pattern), patternColor, 5);
+                }
+                AddEdges(item, borderDepth, radius, borderTexture, muted, 6);
             }
         }
 
@@ -365,8 +372,8 @@ public static class SettingsPreview
                 Color muted = OverlayTextures.Mute(item.color);
                 Color fill = muted;
                 fill.a *= settings.overlayFill;
-                AddFill(item, 0f, fill, 6);
-                AddEdges(item, borderDepth, 0f, OverlayTextures.ZoneBorderGlow, muted, 7);
+                AddFill(item, 0f, fill, 7);
+                AddEdges(item, borderDepth, 0f, OverlayTextures.ZoneBorderGlow, muted, 8);
             }
         }
     }

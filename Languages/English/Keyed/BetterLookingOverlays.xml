@@ -6,7 +6,7 @@
   <BetterLookingOverlays_AreaFill>Area fill: {0}%</BetterLookingOverlays_AreaFill>
   <BetterLookingOverlays_ZoneTypeWithMod>{0} ({1})</BetterLookingOverlays_ZoneTypeWithMod>
   <BetterLookingOverlays_FillPatterns>Fill patterns</BetterLookingOverlays_FillPatterns>
-  <BetterLookingOverlays_FillPatternsTip>Draw a pattern in each zone type's fill. Choose the pattern for each type below.</BetterLookingOverlays_FillPatternsTip>
+  <BetterLookingOverlays_FillPatternsTip>Draw a pattern in the fill of each zone and area type. Choose the pattern for each type below.</BetterLookingOverlays_FillPatternsTip>
   <BetterLookingOverlays_HighlightSelectedPattern>Highlight the selected zone's pattern</BetterLookingOverlays_HighlightSelectedPattern>
   <BetterLookingOverlays_HighlightSelectedPatternTip>When you select a zone, its pattern brightens in the same lighter colour as its border.</BetterLookingOverlays_HighlightSelectedPatternTip>
   <BetterLookingOverlays_Pattern_None>None</BetterLookingOverlays_Pattern_None>
@@ -19,6 +19,14 @@
   <BetterLookingOverlays_ZoneType_Stockpile>Stockpile zone</BetterLookingOverlays_ZoneType_Stockpile>
   <BetterLookingOverlays_ZoneType_Dumping>Dumping stockpile zone</BetterLookingOverlays_ZoneType_Dumping>
   <BetterLookingOverlays_ZoneType_Fishing>Fishing zone</BetterLookingOverlays_ZoneType_Fishing>
+  <BetterLookingOverlays_PatternGroupZones>Zones</BetterLookingOverlays_PatternGroupZones>
+  <BetterLookingOverlays_PatternGroupAreas>Areas</BetterLookingOverlays_PatternGroupAreas>
+  <BetterLookingOverlays_AreaType_Home>Home area</BetterLookingOverlays_AreaType_Home>
+  <BetterLookingOverlays_AreaType_Allowed>Allowed areas</BetterLookingOverlays_AreaType_Allowed>
+  <BetterLookingOverlays_AreaType_BuildRoof>Build roof area</BetterLookingOverlays_AreaType_BuildRoof>
+  <BetterLookingOverlays_AreaType_NoRoof>No roof area</BetterLookingOverlays_AreaType_NoRoof>
+  <BetterLookingOverlays_AreaType_SnowOrSandClear>Snow and sand clearing area</BetterLookingOverlays_AreaType_SnowOrSandClear>
+  <BetterLookingOverlays_AreaType_PollutionClear>Pollution clearing area</BetterLookingOverlays_AreaType_PollutionClear>
   <BetterLookingOverlays_LineStyle>Line style (zones and areas)</BetterLookingOverlays_LineStyle>
   <BetterLookingOverlays_LineStyle_Solid>Solid</BetterLookingOverlays_LineStyle_Solid>
   <BetterLookingOverlays_LineStyle_Dashed>Dashed</BetterLookingOverlays_LineStyle_Dashed>
