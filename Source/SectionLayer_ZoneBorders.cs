@@ -11,6 +11,8 @@ public class SectionLayer_ZoneBorders : SectionLayer
     public const int RenderQueue = 3601;
 
     private readonly ZoneShape shape = new ZoneShape();
+    // Per regeneration, so a stockpile's filter is scanned once per zone rather than once per cell.
+    private readonly System.Collections.Generic.Dictionary<Zone, bool> vanillaByZone = new System.Collections.Generic.Dictionary<Zone, bool>();
 
     public SectionLayer_ZoneBorders(Section section) : base(section)
     {
@@ -49,6 +51,22 @@ public class SectionLayer_ZoneBorders : SectionLayer
                 continue;
             }
             shape.zone = zone;
+            if (!vanillaByZone.TryGetValue(zone, out bool vanilla))
+            {
+                vanilla = ZonePatterns.IsVanilla(zone);
+                vanillaByZone[zone] = vanilla;
+            }
+            if (vanilla)
+            {
+                // No border. Vanilla's fill layer is off while corners are rounded, so its square fill is drawn here.
+                if (radius > 0f)
+                {
+                    LayerSubMesh squareMesh = GetSubMesh(zone.Material);
+                    OutlineGeometry.AddCellFill(shape, c.x, c.z, AltitudeLayer.Zone.AltitudeFor(), Vector3.zero, 0f,
+                        squareMesh.verts, squareMesh.uvs, squareMesh.tris);
+                }
+                continue;
+            }
             LayerSubMesh subMesh = GetSubMesh(MaterialFor(zone));
             OutlineGeometry.AddCellEdges(shape, c.x, c.z, OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth,
                 y, Vector3.zero, subMesh.verts, subMesh.uvs, subMesh.tris, radius);
@@ -61,6 +79,7 @@ public class SectionLayer_ZoneBorders : SectionLayer
             }
         }
         shape.zone = null;
+        vanillaByZone.Clear();
         FinalizeMesh(MeshParts.All);
     }
 

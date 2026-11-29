@@ -11,6 +11,12 @@ public enum FillPattern
     Dots,
     Horizontal,
     Waves,
+    Vertical,
+    Grid,
+    Zigzag,
+    Bricks,
+    Rings,
+    Crosses,
 }
 
 // One generated tile per pattern, so the mod ships no art. A tile covers exactly one map cell and every
@@ -97,6 +103,40 @@ public static class PatternTextures
                 // Two wavy lines per cell, one full wave across the cell.
                 float wave = 0.07f * Mathf.Sin(2f * Mathf.PI * u);
                 return Mathf.Abs(v - 0.25f - wave) < 0.035f || Mathf.Abs(v - 0.75f - wave) < 0.035f;
+            }
+            case FillPattern.Vertical:
+                return Dist(2f * u) < 0.06f;
+            case FillPattern.Grid:
+                // Lines at the quarter marks, so none of them sits on the cell edge under the zone border.
+                return Dist(2f * u - 0.5f) < 0.045f || Dist(2f * v - 0.5f) < 0.045f;
+            case FillPattern.Zigzag:
+            {
+                // Two zigzag lines per cell, one peak across the cell; Dist(u) is a triangle wave that tiles.
+                float offset = 0.1f * (4f * Dist(u) - 1f);
+                return Dist(2f * (v - offset) - 0.5f) < 0.07f;
+            }
+            case FillPattern.Bricks:
+            {
+                // Two courses per cell, each offset half a brick from the one below.
+                if (Dist(2f * v) < 0.045f)
+                {
+                    return true;
+                }
+                float course = Mathf.Floor(2f * v);
+                return Dist(u + 0.5f * course) < 0.0225f;
+            }
+            case FillPattern.Rings:
+            {
+                float du = u - 0.5f;
+                float dv = v - 0.5f;
+                return Mathf.Abs(Mathf.Sqrt(du * du + dv * dv) - 0.3f) < 0.035f;
+            }
+            case FillPattern.Crosses:
+            {
+                // Two by two plus signs per cell, on the same centres as the dots.
+                float du = Mathf.Abs(Frac(2f * u) - 0.5f);
+                float dv = Mathf.Abs(Frac(2f * v) - 0.5f);
+                return (du < 0.06f && dv < 0.24f) || (dv < 0.06f && du < 0.24f);
             }
             default:
                 return false;

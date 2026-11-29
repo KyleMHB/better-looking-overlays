@@ -41,6 +41,8 @@ public class BetterLookingOverlaysSettings : ModSettings
     public Dictionary<string, string> zonePatterns = new Dictionary<string, string>();
     // The selected zone's pattern brightens with its line; off until the player asks.
     public bool highlightSelectedPattern;
+    // Zone type keys (as in zonePatterns) drawn as vanilla does: vanilla fill and selection strips, no border or pattern.
+    public List<string> vanillaZoneTypes = new List<string>();
 
     // Back to the shipped look: every option off or at its default, and every type on its default pattern.
     public void ResetToDefaults()
@@ -54,6 +56,7 @@ public class BetterLookingOverlaysSettings : ModSettings
         highlightSelectedPattern = false;
         floorLabels = false;
         zonePatterns = new Dictionary<string, string>();
+        vanillaZoneTypes = new List<string>();
     }
 
     public override void ExposeData()
@@ -67,6 +70,11 @@ public class BetterLookingOverlaysSettings : ModSettings
         if (Scribe.mode == LoadSaveMode.PostLoadInit && zonePatterns == null)
         {
             zonePatterns = new Dictionary<string, string>();
+        }
+        Scribe_Collections.Look(ref vanillaZoneTypes, "vanillaZoneTypes", LookMode.Value);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit && vanillaZoneTypes == null)
+        {
+            vanillaZoneTypes = new List<string>();
         }
         Scribe_Values.Look(ref zoneFill, "zoneFill", DefaultZoneFill);
         Scribe_Values.Look(ref overlayFill, "overlayFill", DefaultOverlayFill);

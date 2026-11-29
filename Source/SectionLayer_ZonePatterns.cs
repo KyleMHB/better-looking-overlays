@@ -54,7 +54,7 @@ public class SectionLayer_ZonePatterns : SectionLayer
                 }
                 if (!patternByZone.TryGetValue(zone, out FillPattern pattern))
                 {
-                    pattern = ZonePatterns.PatternFor(ZonePatterns.KeyFor(zone));
+                    pattern = ZonePatterns.IsVanilla(zone) ? FillPattern.None : ZonePatterns.PatternFor(ZonePatterns.KeyFor(zone));
                     patternByZone[zone] = pattern;
                 }
                 if (pattern == FillPattern.None)

@@ -88,6 +88,43 @@ public static class ZonePatterns
         ZoneFill.NoteSettingsChanged();
     }
 
+    public static bool IsVanilla(string key)
+    {
+        List<string> vanilla = BetterLookingOverlaysMod.Settings.vanillaZoneTypes;
+        return vanilla != null && vanilla.Contains(key);
+    }
+
+    // Checked every frame for the selected zone, so the stockpile filter scan in KeyFor only runs when a stockpile key is listed.
+    public static bool IsVanilla(Zone zone)
+    {
+        List<string> vanilla = BetterLookingOverlaysMod.Settings.vanillaZoneTypes;
+        if (vanilla == null || vanilla.Count == 0)
+        {
+            return false;
+        }
+        if (zone.GetType() == typeof(Zone_Stockpile))
+        {
+            return (vanilla.Contains(StockpileKey) || vanilla.Contains(DumpingKey)) && vanilla.Contains(KeyFor(zone));
+        }
+        return vanilla.Contains(zone.GetType().FullName);
+    }
+
+    // The fill material is cached on each zone, so a change drops it as well as rebuilding the meshes.
+    public static void SetVanilla(string key, bool vanilla)
+    {
+        BetterLookingOverlaysSettings settings = BetterLookingOverlaysMod.Settings;
+        if (settings.vanillaZoneTypes == null)
+        {
+            settings.vanillaZoneTypes = new List<string>();
+        }
+        settings.vanillaZoneTypes.Remove(key);
+        if (vanilla)
+        {
+            settings.vanillaZoneTypes.Add(key);
+        }
+        ZoneFill.Apply();
+    }
+
     public static string KeyFor(Zone zone)
     {
         if (zone.GetType() == typeof(Zone_Stockpile) && IsDumping((Zone_Stockpile)zone))
@@ -177,7 +214,11 @@ public static class ZonePatterns
         return assembly.GetName().Name;
     }
 
-    // Settings window block: the toggle, and while it is on the per-type choices.
+    private const float PatternButtonWidth = 160f;
+    private const float VanillaToggleWidth = 100f;
+
+    // Settings window block: the pattern toggles, then one row per type. Zone rows always show, for their vanilla
+    // toggle; area rows and the pattern buttons only while patterns are on.
     public static void DoSettings(Listing_Standard listing)
     {
         bool enabled = BetterLookingOverlaysMod.Settings.fillPatterns;
@@ -190,13 +231,12 @@ public static class ZonePatterns
             // Patterns are baked into the zone meshes, so a change needs them rebuilt.
             ZoneFill.RebuildZoneMeshes();
         }
-        if (!enabled)
+        if (enabled)
         {
-            return;
+            // Drawn each frame with the selected line, so nothing needs rebuilding.
+            listing.CheckboxLabeled("BetterLookingOverlays_HighlightSelectedPattern".Translate(), ref BetterLookingOverlaysMod.Settings.highlightSelectedPattern,
+                "BetterLookingOverlays_HighlightSelectedPatternTip".Translate());
         }
-        // Drawn each frame with the selected line, so nothing needs rebuilding.
-        listing.CheckboxLabeled("BetterLookingOverlays_HighlightSelectedPattern".Translate(), ref BetterLookingOverlaysMod.Settings.highlightSelectedPattern,
-            "BetterLookingOverlays_HighlightSelectedPatternTip".Translate());
 
         listing.Gap(6f);
         search.OnGUI(listing.GetRect(24f));
@@ -204,6 +244,10 @@ public static class ZonePatterns
         bool? group = null;
         foreach (TypeEntry entry in Types)
         {
+            if (entry.isArea && !enabled)
+            {
+                continue;
+            }
             string text = entry.modName == null ? entry.label : "BetterLookingOverlays_ZoneTypeWithMod".Translate(entry.label, entry.modName).ToString();
             if (!search.filter.Matches(text))
             {
@@ -215,9 +259,29 @@ public static class ZonePatterns
                 listing.Label((entry.isArea ? "BetterLookingOverlays_PatternGroupAreas" : "BetterLookingOverlays_PatternGroupZones").Translate());
             }
             Rect row = listing.GetRect(28f);
-            Rect label = new Rect(row.x, row.y, row.width - 168f, row.height);
-            Rect button = new Rect(row.xMax - 160f, row.y, 160f, row.height);
-            Widgets.Label(label, text);
+            Rect button = new Rect(row.xMax - PatternButtonWidth, row.y, PatternButtonWidth, row.height);
+            float labelWidth = row.width - PatternButtonWidth - 8f;
+            bool vanilla = false;
+            if (!entry.isArea)
+            {
+                Rect toggle = new Rect(button.x - VanillaToggleWidth - 8f, row.y, VanillaToggleWidth, row.height);
+                labelWidth -= VanillaToggleWidth + 8f;
+                vanilla = IsVanilla(entry.key);
+                bool chosen = vanilla;
+                Widgets.CheckboxLabeled(toggle, "BetterLookingOverlays_VanillaZone".Translate(), ref chosen);
+                TooltipHandler.TipRegion(toggle, "BetterLookingOverlays_VanillaZoneTip".Translate());
+                if (chosen != vanilla)
+                {
+                    SetVanilla(entry.key, chosen);
+                    vanilla = chosen;
+                }
+            }
+            Widgets.Label(new Rect(row.x, row.y, labelWidth, row.height), text);
+            // A vanilla zone draws no pattern, so it has no choice to make.
+            if (!enabled || vanilla)
+            {
+                continue;
+            }
             if (Widgets.ButtonText(button, PatternLabel(PatternFor(entry.key))))
             {
                 string key = entry.key;
