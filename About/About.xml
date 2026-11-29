@@ -20,7 +20,7 @@
   </loadAfter>
   <description>Replaces the soft, blocky edges around zones with a clean border in each zone's own colour and a glow that fades inward. You can see every zone without selecting it, and the selected zone turns brighter and thicker. Turret and lamp ranges, placement previews, animal pens and the other overlays vanilla draws the same way get the same clean outline.
 
-Settings cover border width, glow, fill, line style and rounded corners. Works with zone recolour mods and with zones from DLCs and other mods. Safe to add to or remove from an existing save.
+Settings cover line style, rounded corners, fill strength, a fill pattern per zone type and zone names on the floor. A stronger fill and patterns make zones easier to see if you have trouble telling them apart. Works with zone recolour mods and with zones from DLCs and other mods. Safe to add to or remove from an existing save.
 
 Requires Harmony.</description>
 </ModMetaData>

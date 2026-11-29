@@ -83,7 +83,8 @@ public static class Zone_CreateMaterial_Patch
 {
     public static void Postfix(Zone __instance, ref Material __result)
     {
-        if (ZoneFill.UsesVanillaMaterial(__instance))
+        // A zone type switched to vanilla keeps vanilla's own fill strength.
+        if (ZoneFill.UsesVanillaMaterial(__instance) && !ZonePatterns.IsVanilla(__instance))
         {
             __result = ZoneFill.MaterialFor(__instance);
         }

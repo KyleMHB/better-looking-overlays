@@ -316,6 +316,20 @@ public static class SettingsPreview
             {
                 continue;
             }
+            if (ZonePatterns.IsVanilla(item.patternKey))
+            {
+                // Vanilla's square 9% fill; its selection strips are approximated by a thin plain line.
+                Color vanillaFill = item.color;
+                vanillaFill.a = BetterLookingOverlaysSettings.DefaultZoneFill;
+                AddFill(item, 0f, vanillaFill, 0);
+                if (item.selected)
+                {
+                    Color strip = item.color;
+                    strip.a = 1f;
+                    AddEdges(item, OverlayTextures.SelectedZoneWidth, 0f, OverlayTextures.Line, strip, 3);
+                }
+                continue;
+            }
             // SectionLayer_ZoneBorders (rounded) or vanilla's SectionLayer_Zones draws the fill with the zone's own colour.
             Color fill = item.color;
             fill.a = settings.zoneFill;

@@ -15,11 +15,19 @@
   <BetterLookingOverlays_Pattern_Dots>Dots</BetterLookingOverlays_Pattern_Dots>
   <BetterLookingOverlays_Pattern_Horizontal>Horizontal</BetterLookingOverlays_Pattern_Horizontal>
   <BetterLookingOverlays_Pattern_Waves>Waves</BetterLookingOverlays_Pattern_Waves>
+  <BetterLookingOverlays_Pattern_Vertical>Vertical</BetterLookingOverlays_Pattern_Vertical>
+  <BetterLookingOverlays_Pattern_Grid>Grid</BetterLookingOverlays_Pattern_Grid>
+  <BetterLookingOverlays_Pattern_Zigzag>Zigzag</BetterLookingOverlays_Pattern_Zigzag>
+  <BetterLookingOverlays_Pattern_Bricks>Bricks</BetterLookingOverlays_Pattern_Bricks>
+  <BetterLookingOverlays_Pattern_Rings>Rings</BetterLookingOverlays_Pattern_Rings>
+  <BetterLookingOverlays_Pattern_Crosses>Crosses</BetterLookingOverlays_Pattern_Crosses>
   <BetterLookingOverlays_ZoneType_Growing>Growing zone</BetterLookingOverlays_ZoneType_Growing>
   <BetterLookingOverlays_ZoneType_Stockpile>Stockpile zone</BetterLookingOverlays_ZoneType_Stockpile>
   <BetterLookingOverlays_ZoneType_Dumping>Dumping stockpile zone</BetterLookingOverlays_ZoneType_Dumping>
   <BetterLookingOverlays_ZoneType_Fishing>Fishing zone</BetterLookingOverlays_ZoneType_Fishing>
   <BetterLookingOverlays_PatternGroupZones>Zones</BetterLookingOverlays_PatternGroupZones>
+  <BetterLookingOverlays_VanillaZone>Vanilla</BetterLookingOverlays_VanillaZone>
+  <BetterLookingOverlays_VanillaZoneTip>Draw this zone type the way the base game does: its usual faint fill and edge strips when selected, with no border, glow or pattern.</BetterLookingOverlays_VanillaZoneTip>
   <BetterLookingOverlays_PatternGroupAreas>Areas</BetterLookingOverlays_PatternGroupAreas>
   <BetterLookingOverlays_AreaType_Home>Home area</BetterLookingOverlays_AreaType_Home>
   <BetterLookingOverlays_AreaType_Allowed>Allowed areas</BetterLookingOverlays_AreaType_Allowed>

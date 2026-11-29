@@ -31,6 +31,10 @@ public static class GenDraw_DrawFieldEdges_Patch
         Zone selectedZone = Find.Selector.SelectedZone;
         if (selectedZone != null && selectedZone.Map == map && cells == selectedZone.Cells)
         {
+            if (ZonePatterns.IsVanilla(selectedZone))
+            {
+                return true;
+            }
             // With the highlight on, the zone's pattern is drawn again in the line's colour, under the line.
             FillPattern pattern = ZonePatterns.SelectedPatternFor(selectedZone);
             FieldEdgeDrawer.Draw(cells, map, OverlayTextures.SelectedLineColor(selectedZone.color), OverlayTextures.SelectedZoneWidth,
