@@ -39,6 +39,8 @@ public class BetterLookingOverlaysSettings : ModSettings
     // Fill patterns: off by default. Choices are pattern names keyed by zone class full name; a missing key means the type's default.
     public bool fillPatterns;
     public Dictionary<string, string> zonePatterns = new Dictionary<string, string>();
+    // The selected zone's pattern brightens with its line; off until the player asks.
+    public bool highlightSelectedPattern;
 
     // Back to the shipped look: every option off or at its default, and every type on its default pattern.
     public void ResetToDefaults()
@@ -49,6 +51,7 @@ public class BetterLookingOverlaysSettings : ModSettings
         lineStyle = LineStyle.Solid;
         roundedCorners = false;
         fillPatterns = false;
+        highlightSelectedPattern = false;
         floorLabels = false;
         zonePatterns = new Dictionary<string, string>();
     }
@@ -59,6 +62,7 @@ public class BetterLookingOverlaysSettings : ModSettings
         Scribe_Values.Look(ref roundedCorners, "roundedCorners", false);
         Scribe_Values.Look(ref floorLabels, "floorLabels", false);
         Scribe_Values.Look(ref fillPatterns, "fillPatterns", false);
+        Scribe_Values.Look(ref highlightSelectedPattern, "highlightSelectedPattern", false);
         Scribe_Collections.Look(ref zonePatterns, "zonePatterns", LookMode.Value, LookMode.Value);
         if (Scribe.mode == LoadSaveMode.PostLoadInit && zonePatterns == null)
         {

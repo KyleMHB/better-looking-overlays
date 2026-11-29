@@ -31,9 +31,13 @@ public static class GenDraw_DrawFieldEdges_Patch
         Zone selectedZone = Find.Selector.SelectedZone;
         if (selectedZone != null && selectedZone.Map == map && cells == selectedZone.Cells)
         {
+            // With the highlight on, the zone's pattern is drawn again in the line's colour, under the line.
+            FillPattern pattern = ZonePatterns.SelectedPatternFor(selectedZone);
             FieldEdgeDrawer.Draw(cells, map, OverlayTextures.SelectedLineColor(selectedZone.color), OverlayTextures.SelectedZoneWidth,
                 OverlayTextures.Line, AltitudeLayer.Zone.AltitudeFor(2f), SectionLayer_ZoneBorders.RenderQueue + 1,
-                cornerRadius: BetterLookingOverlaysMod.Settings.ZoneCornerRadius);
+                pattern == FillPattern.None ? 0f : ZonePatterns.SelectedAlpha,
+                BetterLookingOverlaysMod.Settings.ZoneCornerRadius,
+                fillTexture: pattern == FillPattern.None ? null : PatternTextures.For(pattern));
             return false;
         }
 

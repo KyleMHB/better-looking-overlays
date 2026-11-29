@@ -80,8 +80,9 @@ public static class FieldEdgeDrawer
     // fillAlpha > 0 also tints every cell in the set, scaled by the caller's own alpha.
     // cornerRadius > 0 rounds the convex corners of the outline and the fill.
     // handle remembers the shape for TryDrawCached at this version.
+    // fillTexture replaces the plain fill with a per-cell tile (a zone pattern); null means plain.
     public static void Draw(List<IntVec3> cells, Map map, Color color, float depth, Texture2D texture, float y, int renderQueue,
-        float fillAlpha = 0f, float cornerRadius = 0f, ShapeHandle handle = null, int version = 0)
+        float fillAlpha = 0f, float cornerRadius = 0f, ShapeHandle handle = null, int version = 0, Texture2D fillTexture = null)
     {
         int count = cells.Count;
         if (count == 0)
@@ -136,18 +137,19 @@ public static class FieldEdgeDrawer
             entry.fill = BuildFill(cells, map, minX, minZ, maxX, maxZ, cornerRadius);
             entry.fillBuilt = true;
         }
-        DrawEntry(entry, minX, minZ, color, texture, y, renderQueue, fillAlpha);
+        DrawEntry(entry, minX, minZ, color, texture, y, renderQueue, fillAlpha, fillTexture);
     }
 
     // The outline mesh is null when the set has no open side (a home area over the whole map), but the fill still draws.
-    private static void DrawEntry(Entry entry, int minX, int minZ, Color color, Texture2D texture, float y, int renderQueue, float fillAlpha)
+    private static void DrawEntry(Entry entry, int minX, int minZ, Color color, Texture2D texture, float y, int renderQueue, float fillAlpha,
+        Texture2D fillTexture = null)
     {
         Matrix4x4 matrix = Matrix4x4.TRS(new Vector3(minX, y, minZ), Quaternion.identity, Vector3.one);
         if (fillAlpha > 0f && entry.fill != null)
         {
             Color fillColor = color;
             fillColor.a *= fillAlpha;
-            Material fillMaterial = MaterialPool.MatFrom(BaseContent.WhiteTex, ShaderDatabase.Transparent, Quantise(fillColor), renderQueue);
+            Material fillMaterial = MaterialPool.MatFrom(fillTexture ?? BaseContent.WhiteTex, ShaderDatabase.Transparent, Quantise(fillColor), renderQueue);
             Graphics.DrawMesh(entry.fill, matrix, fillMaterial, 0);
         }
         if (entry.mesh != null)
