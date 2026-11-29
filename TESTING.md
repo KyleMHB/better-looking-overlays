@@ -1,6 +1,6 @@
 # Better Looking Overlays Testing
 
-Updated through: ticket 08 (harness cases, budgets, this file) on 2026-11-29
+Updated through: ticket 08 (harness cases, budgets, this file) and the showcase batch on 2026-11-29
 
 ## Agent read route
 
@@ -21,7 +21,7 @@ Updated through: ticket 08 (harness cases, budgets, this file) on 2026-11-29
 
 | Tier | When | Runs |
 | --- | --- | --- |
-| Quick | Every code change | Both builds. `run blo-patches` (about 15 s), plus the batch from "Area to batches" below. |
+| Quick | Every code change | Both builds. `run blo-patches blo-behaviour` (about 35 s), plus the batch from "Area to batches" below. |
 | Visual | Drawing, settings or preview changes | `run blo-look blo-home-area blo-settings-window`, then judge the screenshots in the run folder by eye. |
 | Full | A feature branch merging to main, a dependency or game update, a release | `run run-all`, `run perf --mods perf`, the TD Pack list below, the manual checks, and at a release the 1.6 beta smoke run. |
 
@@ -29,13 +29,13 @@ Updated through: ticket 08 (harness cases, budgets, this file) on 2026-11-29
 
 | Area | Batches |
 | --- | --- |
-| `Patches.cs`, `VanillaOverlayOptOut.cs` | `blo-patches`, `blo-look` (debug overlay beside a ring) |
+| `Patches.cs`, `VanillaOverlayOptOut.cs` | `blo-patches`, `blo-behaviour` (opt-out, fall-through, selected zone, pen), `blo-look` (debug overlay beside a ring) |
 | `FieldEdgeDrawer.cs`, `OutlineGeometry.cs` | `blo-look`, `blo-home-area`, `blo-timing` |
 | `AreaOutlines.cs` | `blo-look` (areas), `blo-home-area` |
-| `SectionLayer_ZoneBorders.cs`, `ZoneFill.cs`, `RoundedZoneFill.cs` | `blo-look` (zones, line styles, rounded corners), `blo-timing` |
-| `ZonePatterns.cs`, `FillPattern.cs`, `SectionLayer_ZonePatterns.cs` | `blo-look` (fill patterns) |
-| `FloorLabels.cs` | `blo-look` (floor labels), `blo-timing` |
-| `SettingsPreview.cs`, `BetterLookingOverlaysMod.cs`, settings | `blo-settings-window`, `blo-timing`, the manual checks |
+| `SectionLayer_ZoneBorders.cs`, `ZoneFill.cs`, `RoundedZoneFill.cs` | `blo-behaviour` (`zones.*`), `blo-look` (zones, line styles, rounded corners), `blo-timing` |
+| `ZonePatterns.cs`, `FillPattern.cs`, `SectionLayer_ZonePatterns.cs` | `blo-behaviour` (`patterns.*`), `blo-look` (fill patterns) |
+| `FloorLabels.cs` | `blo-behaviour` (`labels.*`), `blo-look` (floor labels), `blo-timing` |
+| `SettingsPreview.cs`, `BetterLookingOverlaysMod.cs`, settings | `blo-settings-window`, `blo-behaviour` (`settings.*`), `blo-timing`, the manual checks |
 
 ## Cases
 
@@ -43,7 +43,8 @@ All batches live in `DevTests/`. Screenshots are named `blo-<scene>.png` in the 
 
 | Batch | Cases | What they establish |
 | --- | --- | --- |
-| `blo-patches` | `patches.*` | Every patch class is attached (counts from `Kit.PatchCounts`), the `DrawFieldEdges` prefix has `Priority.First`, a radius ring reaches the mod's drawer, debug overlays keep vanilla and leave the opt-out scope balanced. Rings have their own `Priority.First` prefix on the 4-argument `DrawRadiusRing`, cached by cell count; a ring with a predicate stays vanilla. |
+| `blo-patches` | `patches.*` | Every patch class is attached (counts from `Kit.PatchCounts`), the `DrawFieldEdges` prefix has `Priority.First`, a radius ring reaches the mod's drawer, debug overlays keep vanilla and leave the opt-out scope balanced. Rings have their own `Priority.First` prefix on the 4-argument `DrawRadiusRing`, cached by cell count; a ring with a predicate skips that cache, and vanilla's own `DrawFieldEdges` call still outlines it. |
+| `blo-behaviour` | `behaviour.canary`, `settings.*`, `zones.*`, `patterns.*`, `optout.*`, `overlays.*`, `labels.*`, `save.*` | Read from meshes and settings, no screenshots. Settings save and load back (an old file with no patterns loads an empty list) and reset to defaults. A zone's border follows its live colour and line style, its fill alpha follows the setting, a hidden zone draws nothing, and an edit on a section edge dirties the next section. Rounded corners move the fill from vanilla's layer to the mod's. Patterns follow the toggle and the per-type choice, with fallbacks for unknown names. Another mod's zone material is left alone. The opt-out scope nests and is reachable by reflection. Field edges with an altitude offset or ignored border cells keep vanilla. The selected zone gets the thin line, with its pattern only when both options are on. The label anchor follows edits and fades with zoom, and a selected pen goes through the mod. A saved game names nothing of the mod, and its zones still draw after the reload. |
 | `blo-look` | `look.*` | Zones, selected zone, the four line styles, rounded corners on and off (L, plus, notched block, one-cell zone, home area), fill patterns per vanilla type, floor labels near and far, areas, mortar and turret rings, a placement-style ring and footprint, a pen, a region debug overlay beside a ring. |
 | `blo-home-area` | `homearea.*`, `perf.home-area-*` | A 250x250 home area: screenshots, 32-bit index meshes, rebuild and per-frame cost. |
 | `blo-settings-window` | `settings.*` | The window opens with its preview, the preview re-renders for each setting and not in idle frames, and it is freed when the window closes. |
@@ -93,6 +94,19 @@ Done by eye, because the harness cannot judge layout or wording.
 - With TD Enhancement Pack loaded, the settings show its note and its own zone-border options do nothing. With Labels on Floor loaded, the floor-label option shows its note.
 - Placement previews follow the cursor with the new outline (a designator with a radius, such as a turret blueprint).
 - Floor labels: legibility without a plate, long translated names, roofed zones.
+
+## Workshop footage
+
+`blo-showcase` films the Workshop art and is not part of `run-all`. It builds one small colony (four zone types, a home area, an allowed area, a range ring and a placement footprint) and shows it as the base game draws it, then with the mod, followed by each option and every fill pattern. "Vanilla" is the mod's own per-type vanilla mode for zones, an open `VanillaOverlayOptOut` scope for everything else, and the area prefix unpatched; the batch puts all three back when it ends. Each beat writes a mark to `shots.json` in the run folder.
+
+1. Record, with the display awake: `python tools/blo_test.py run blo-showcase --seed 1 --record --show-ui --frames 12 --quit-on-finish`. No other RimWorld may be open.
+2. Render from the newest run (set `RUN_NAME` in `tools/overlay_art.py` to pin the run the published art came from, or `BLO_SHOWCASE_RUN` to a run folder):
+   - `python tools/render_workshop_gifs.py`: the description GIFs, into `docs/images/workshop/`.
+   - `python tools/workshop_gallery.py`: the gallery images, into `docs/images/workshop/`. The first is the before and after.
+   - `python tools/render_promo.py --stills`: the promo video, into `work/promo/`, with stills to check each cut.
+3. Check the stills and GIFs by eye: no cut shows the previous look, crops hold their subject, and the faint pattern lines survive the GIF palette.
+
+The crops in the three scripts are frame pixels for the batch's cameras. A change to the scene or cameras in `ShowcaseBatch.cs` needs them checked again.
 
 ## Result recording
 
