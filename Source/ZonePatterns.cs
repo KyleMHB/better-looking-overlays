@@ -18,6 +18,8 @@ public static class ZonePatterns
 
     // Alpha of the pattern lines.
     public const float Alpha = 0.18f;
+    // Alpha of the selected zone's highlighted pattern, drawn in the selected line's colour.
+    public const float SelectedAlpha = 0.45f;
 
     public class TypeEntry
     {
@@ -47,6 +49,13 @@ public static class ZonePatterns
             return p;
         }
         return Default(key);
+    }
+
+    // The pattern to highlight on a selected zone, or None when patterns or the highlight are off.
+    public static FillPattern SelectedPatternFor(Zone zone)
+    {
+        BetterLookingOverlaysSettings settings = BetterLookingOverlaysMod.Settings;
+        return settings.fillPatterns && settings.highlightSelectedPattern ? PatternFor(KeyFor(zone)) : FillPattern.None;
     }
 
     public static void SetPattern(string key, FillPattern pattern)
@@ -148,6 +157,9 @@ public static class ZonePatterns
         {
             return;
         }
+        // Drawn each frame with the selected line, so nothing needs rebuilding.
+        listing.CheckboxLabeled("BetterLookingOverlays_HighlightSelectedPattern".Translate(), ref BetterLookingOverlaysMod.Settings.highlightSelectedPattern,
+            "BetterLookingOverlays_HighlightSelectedPatternTip".Translate());
 
         foreach (TypeEntry entry in Types)
         {

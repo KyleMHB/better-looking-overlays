@@ -335,6 +335,12 @@ public static class SettingsPreview
 
             if (item.selected)
             {
+                if (pattern != FillPattern.None && settings.highlightSelectedPattern)
+                {
+                    Color highlight = OverlayTextures.SelectedLineColor(item.color);
+                    highlight.a = ZonePatterns.SelectedAlpha;
+                    AddPatternFill(item, radius, PatternTextures.For(pattern), highlight, 3);
+                }
                 AddEdges(item, OverlayTextures.SelectedZoneWidth, radius, OverlayTextures.Line, OverlayTextures.SelectedLineColor(item.color), 3);
             }
         }

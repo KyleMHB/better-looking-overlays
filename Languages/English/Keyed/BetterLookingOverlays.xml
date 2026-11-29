@@ -7,6 +7,8 @@
   <BetterLookingOverlays_ZoneTypeWithMod>{0} ({1})</BetterLookingOverlays_ZoneTypeWithMod>
   <BetterLookingOverlays_FillPatterns>Fill patterns</BetterLookingOverlays_FillPatterns>
   <BetterLookingOverlays_FillPatternsTip>Draw a pattern in each zone type's fill. Choose the pattern for each type below.</BetterLookingOverlays_FillPatternsTip>
+  <BetterLookingOverlays_HighlightSelectedPattern>Highlight the selected zone's pattern</BetterLookingOverlays_HighlightSelectedPattern>
+  <BetterLookingOverlays_HighlightSelectedPatternTip>When you select a zone, its pattern brightens in the same lighter colour as its border.</BetterLookingOverlays_HighlightSelectedPatternTip>
   <BetterLookingOverlays_Pattern_None>None</BetterLookingOverlays_Pattern_None>
   <BetterLookingOverlays_Pattern_Diagonal>Diagonal</BetterLookingOverlays_Pattern_Diagonal>
   <BetterLookingOverlays_Pattern_Crosshatch>Crosshatch</BetterLookingOverlays_Pattern_Crosshatch>
