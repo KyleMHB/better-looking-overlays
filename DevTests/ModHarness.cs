@@ -20,12 +20,14 @@ public sealed class ModHarness : HarnessSettings
 
     public override IEnumerable<Batch> CreateBatches() => new Batch[]
     {
-        new PatchesBatch(), new LookBatch(), new HomeAreaBatch(), new SettingsWindowBatch(), new TimingBatch(),
+        new PatchesBatch(), new LookBatch(), new HomeAreaBatch(), new SettingsWindowBatch(), new TimingBatch(), new BehaviourBatch(),
+        // Films the Workshop footage; run on its own with --record, never under run-all.
+        new ShowcaseBatch(),
     };
 
     // The look batches are showcases (their own camera, no progress panel over the screenshots) and take long: they run
     // under run-all like any other, in this order.
-    public override IEnumerable<string> RunAll => new[] { "blo-patches", "blo-look", "blo-home-area", "blo-settings-window", "blo-timing" };
+    public override IEnumerable<string> RunAll => new[] { "blo-patches", "blo-look", "blo-home-area", "blo-settings-window", "blo-timing", "blo-behaviour" };
 
     // Drawing a batch asks for every frame (an area marked for draw, a preview ring), run from the harness's own frame hook.
     public static Action FrameHook;
