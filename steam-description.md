@@ -1,42 +1,56 @@
 [h1]Description[/h1]
 See every zone on your map at a glance, each one outlined in its own colour.
 
-Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly show up when the zone is selected. With this mod each zone gets one clean border in its own colour and a glow that fades inward, so you can read your stockpiles, fields and dumps without clicking on them. The selected zone gets a lighter border with a bright glow.
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-vanilla-vs-ours.gif[/img]
 
-Turret and lamp ranges, placement previews, animal pens and the other overlays vanilla draws the same way get the same outline. Debug overlays stay as they are.
-
-It also helps if zones are hard for you to see. You can make the fill much stronger, add a pattern to each zone type so colour isn't the only way to tell them apart, and write each zone's name on the floor.
+Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly show up when the zone is selected. This mod gives each zone one clean border in its own colour and a glow that fades inward, so you can read your stockpiles, fields and dumps without clicking on them.
 
 It only changes how things look. You can add it to or remove it from an existing save.
 
 [b]Mod version:[/b] 0.1.0
 
 [h1]Features[/h1]
-[list]
-[*][b]Zone borders:[/b] one merged border per zone in the zone's own colour, with an inward glow and a faint fill.
-[*][b]Selected zone:[/b] a lighter border with a bright glow, so you know which zone you're editing.
-[*][b]Other overlays:[/b] radius rings, placement previews, pens and room highlights get the same outline.
-[*][b]Areas:[/b] home, allowed, roof and clearing areas get borders too, with their own fill strength.
-[*][b]Line styles:[/b] solid, dashed, long dash or dotted borders for zones and areas.
-[*][b]Rounded corners:[/b] the border, glow and fill all round together.
-[*][b]Fill patterns:[/b] 11 patterns, such as stripes, dots, waves and bricks, chosen per zone and area type.
-[*][b]Zone names on the floor:[/b] each zone's name at its top-left cell, fading out as you zoom out.
-[*][b]Vanilla per type:[/b] keep the base game's look for any zone type you prefer it on.
-[/list]
+[h2]Selected zone[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-selected-zone.gif[/img]
+The selected zone gets a lighter border with a bright glow, so you know which zone you're editing.
 
-[h2]Easier to see[/h2]
-If you have low vision or find vanilla's faint zones hard to make out, these settings help:
-[list]
-[*][b]Stronger fill:[/b] raise zone, area and overlay fill up to 60%. Vanilla's zone fill is 9%.
-[*][b]Patterns:[/b] give each zone type its own pattern, which helps with colour blindness or zone colours that look alike.
-[*][b]Highlight the selected zone's pattern:[/b] the selected zone's pattern brightens with its border.
-[*][b]Zone names on the floor:[/b] read which zone is which without selecting it.
-[/list]
+[h2]Rings, previews and areas[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-gallery-03-other-overlays.png[/img]
+Turret and lamp ranges, placement previews, animal pens and room highlights get the same outline. Home, allowed, roof and clearing areas get borders too, with their own fill strength. Debug overlays stay as they are.
+
+[h2]Stronger fill[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-fill-strength.gif[/img]
+Raise the fill of zones, areas and other overlays up to 60% if vanilla's 9% is hard for you to make out.
+
+[h2]Fill patterns[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-patterns.gif[/img]
+Pick one of 11 patterns, such as stripes, dots, waves and bricks, for each zone and area type. Colour is then not the only way to tell zones apart, which helps with colour blindness or zone colours that look alike.
+
+[h2]Highlight the selected pattern[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-highlight.gif[/img]
+The selected zone's pattern brightens with its border.
+
+[h2]Zone names on the floor[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-floor-labels.gif[/img]
+Each zone's name is written at its top-left cell and fades out as you zoom out, so you can tell zones apart without selecting them.
+
+[h2]Line styles[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-line-styles.gif[/img]
+Draw zone and area borders solid, dashed, long dash or dotted.
+
+[h2]Rounded corners[/h2]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-rounded-corners.gif[/img]
+The border, glow and fill all round together.
+
+[h2]Vanilla per type[/h2]
+Keep the base game's look for any zone type you prefer it on.
 
 [h1]How to use[/h1]
 Zones and overlays use the new look as soon as the game loads, with no setup.
 
 To change the look, open Options > Mod Settings > Better Looking Overlays. The settings window has a live preview, so you can see each change before you close it.
+
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-gallery-10-settings.png[/img]
 
 [h1]Settings[/h1]
 [list]
