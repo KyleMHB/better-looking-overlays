@@ -130,11 +130,23 @@ public static class GenDraw_DrawRadiusRing_Patch
             {
                 return false;
             }
+            scratch.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                scratch.Add(center + ring.offsets[i]);
+            }
         }
-        scratch.Clear();
-        for (int i = 0; i < count; i++)
+        else
         {
-            scratch.Add(center + ring.offsets[i]);
+            scratch.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                IntVec3 c = center + ring.offsets[i];
+                if (c.InBounds(map))
+                {
+                    scratch.Add(c);
+                }
+            }
         }
         OverlayLook.Draw(scratch, map, color, DefaultRenderQueue, interior ? ring.handle : null);
         return false;
