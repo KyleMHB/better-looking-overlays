@@ -529,8 +529,8 @@ public sealed class BehaviourBatch : Batch
             GenDraw.DrawFieldEdges(zone.Cells.ToList(), Color.white, null, null, 2900); // the same cells, but not the zone's own list
             var other = Entries();
             c.Observe("selectedDepth", selected.Select(e => e.depth).FirstOrDefault()).Observe("otherDepth", other.Select(e => e.depth).FirstOrDefault());
-            c.Step(selected.Count == 1 && Mathf.Approximately(selected[0].depth, OverlayTextures.SelectedZoneWidth),
-                "the selected zone's own cells are drawn as the thin selected line");
+            c.Step(selected.Count == 1 && Mathf.Approximately(selected[0].depth, OverlayTextures.SelectedZoneDepth),
+                "the selected zone's own cells are drawn as the selected line and glow");
             c.Step(other.Count == 1 && Mathf.Approximately(other[0].depth, OverlayTextures.ZoneBorderWidth + OverlayTextures.ZoneGlowWidth),
                 "a copy of the same cells is drawn with the overlay's border and glow");
         }

@@ -8,7 +8,7 @@ First release.
 
 ### Added
 
-- Gave each zone one merged border in its own colour, with a glow that fades inward and a faint fill. The selected zone gets a lighter, thicker border.
+- Gave each zone one merged border in its own colour, with a glow that fades inward and a faint fill. The selected zone gets a lighter border with a bright glow.
 - Drew radius rings, placement previews, animal pens and room highlights with the same outline. Debug overlays keep the vanilla look.
 - Added borders to home, allowed, roof and clearing areas, with their own fill strength.
 - Added solid, dashed, long dash and dotted line styles, and rounded corners.

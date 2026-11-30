@@ -1,7 +1,7 @@
 [h1]Description[/h1]
 See every zone on your map at a glance, each one outlined in its own colour.
 
-Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly show up when the zone is selected. With this mod each zone gets one clean border in its own colour and a glow that fades inward, so you can read your stockpiles, fields and dumps without clicking on them. The selected zone gets a brighter, thicker border.
+Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly show up when the zone is selected. With this mod each zone gets one clean border in its own colour and a glow that fades inward, so you can read your stockpiles, fields and dumps without clicking on them. The selected zone gets a lighter border with a bright glow.
 
 Turret and lamp ranges, placement previews, animal pens and the other overlays vanilla draws the same way get the same outline. Debug overlays stay as they are.
 
@@ -14,7 +14,7 @@ It only changes how things look. You can add it to or remove it from an existing
 [h1]Features[/h1]
 [list]
 [*][b]Zone borders:[/b] one merged border per zone in the zone's own colour, with an inward glow and a faint fill.
-[*][b]Selected zone:[/b] a lighter, thicker border so you know which zone you're editing.
+[*][b]Selected zone:[/b] a lighter border with a bright glow, so you know which zone you're editing.
 [*][b]Other overlays:[/b] radius rings, placement previews, pens and room highlights get the same outline.
 [*][b]Areas:[/b] home, allowed, roof and clearing areas get borders too, with their own fill strength.
 [*][b]Line styles:[/b] solid, dashed, long dash or dotted borders for zones and areas.
