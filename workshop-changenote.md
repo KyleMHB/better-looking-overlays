@@ -1,0 +1,1 @@
+First release. Each zone gets one border in its own colour with an inward glow, and radius rings, placement previews, pens and room highlights get the same outline. Areas get borders too. Options include line styles, rounded corners, 11 fill patterns per zone and area type, zone names on the floor, and the vanilla look per zone type.
