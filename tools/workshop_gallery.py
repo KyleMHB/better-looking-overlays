@@ -28,6 +28,10 @@ CLOSE = (2048, 1152, 260, 40)
 FLOOR_NAMES = (1280, 720, 380, 120)
 PATTERN_CLOSE = (2016, 1134, 352, 52)
 PATTERN_TILE = (1024, 576, 320, 610)
+# The L-shaped stockpile on the close camera (frame 1460-2180 x 450-1170): whole, with its floor name clear of the chip,
+# and its outer bottom-right corner, enlarged so a one-cell dash reads (the selected line is always solid).
+STOCKPILE = (1050, 840, 1295, 345)
+STOCKPILE_CORNER = (480, 270, 1840, 935)
 WINDOW = (1920, 1080, 320, 180)
 PATTERNS = ["Diagonal", "Crosshatch", "Dots", "Horizontal", "Waves", "Vertical", "Grid", "Zigzag", "Bricks", "Rings", "Crosses"]
 
@@ -96,12 +100,25 @@ def vanilla_vs_ours(frames):
     return img
 
 
+def lineup(frames):
+    """One stockpile four ways, large: vanilla, the mod's defaults, a strong fill, and patterns with floor names."""
+    img = canvas("one stockpile, four ways")
+    grid(img, frames, [
+        ("lineup-vanilla", STOCKPILE, art.keyed()["BetterLookingOverlays_VanillaZone"].lower()),
+        ("lineup-default", STOCKPILE, "better looking overlays defaults"),
+        ("lineup-fill-high", STOCKPILE, ("BetterLookingOverlays_ZoneFill", "35", None)),
+        ("lineup-patterns-labels", STOCKPILE, "fill patterns and floor names"),
+    ], 2, 130, gap=24)
+    return img
+
+
 def line_styles(frames):
+    # The stockpile's outer corner enlarged with patterns off, so a one-cell dash reads.
     img = canvas("four line styles")
     grid(img, frames, [
-        ("line-" + mark, ZONES, ("BetterLookingOverlays_LineStyle", "BetterLookingOverlays_LineStyle_" + key, None))
+        ("lineup-line-" + mark, STOCKPILE_CORNER, ("BetterLookingOverlays_LineStyle", "BetterLookingOverlays_LineStyle_" + key, None))
         for mark, key in [("solid", "Solid"), ("dashed", "Dashed"), ("longdash", "LongDash"), ("dotted", "Dotted")]
-    ], 2, 130)
+    ], 2, 130, gap=24)
     return img
 
 
@@ -132,6 +149,7 @@ def settings(frames):
 
 IMAGES = {
     "vanilla-vs-ours": vanilla_vs_ours,
+    "lineup": lineup,
     "line-styles": line_styles,
     "patterns": patterns,
     "options": options,

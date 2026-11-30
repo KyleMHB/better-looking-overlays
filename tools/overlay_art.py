@@ -23,7 +23,7 @@ HARNESS_CANDIDATES = [
     Path("E:/Coding/Templates/tools/rimworld-dev-tests"),
     Path("E:/Coding/Rimworld/RimWorldDevTests"),
 ]
-RUN_NAME = ""
+RUN_NAME = "20261129-083918-blo-showcase-s1"
 RIMWORLD_FONT = ROOT.parent / "Configurable Quality" / "artifacts" / "steam-page-mockup" / "RimWordFont.ttf"
 if not RIMWORLD_FONT.is_file():  # in a git worktree ROOT.parent is not the workspace
     RIMWORLD_FONT = Path("E:/Coding/Rimworld/Configurable Quality/artifacts/steam-page-mockup/RimWordFont.ttf")
@@ -163,7 +163,8 @@ def chip_text(chip):
     text_of = keyed()
     label = text_of.get(label_key, label_key)
     if "{0}" in label:
-        return label.replace("{0}", str(value)), on
+        # RimWordFont has no % glyph.
+        return label.replace("{0}%", f"{value} percent").replace("{0}", str(value)), on
     if value:
         return f"{label}: {text_of.get(value, value)}", on
     return label, on
