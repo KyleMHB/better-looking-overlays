@@ -1,0 +1,19 @@
+# Changelog
+
+<!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
+
+## 0.1.0 (2026-11-30)
+
+First release.
+
+### Added
+
+- Gave each zone one merged border in its own colour, with a glow that fades inward and a faint fill. The selected zone gets a lighter, thicker border.
+- Drew radius rings, placement previews, animal pens and room highlights with the same outline. Debug overlays keep the vanilla look.
+- Added borders to home, allowed, roof and clearing areas, with their own fill strength.
+- Added solid, dashed, long dash and dotted line styles, and rounded corners.
+- Added 11 fill patterns, chosen per zone and area type, with an option to brighten the selected zone's pattern.
+- Added zone names written on the floor, fading out as you zoom out.
+- Added a vanilla option for each zone type.
+- Added a settings window with a live preview and a reset button.
+- Supported RimWorld 1.6 and 1.7.
