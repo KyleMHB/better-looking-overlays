@@ -18,16 +18,16 @@ public static class FieldEdgeDrawer
         public int count;
         public int width;
         public int height;
-        public int mapOrigin; // only set when the shape touches the map edge, where vanilla drops sides
+        public int edgeMask; // non-zero when the shape touches a map edge, where vanilla drops sides
         public float depth;
         public float radius;
 
         public bool Equals(ShapeKey o) => sum == o.sum && xor == o.xor && count == o.count && width == o.width
-            && height == o.height && mapOrigin == o.mapOrigin && depth == o.depth && radius == o.radius;
+            && height == o.height && edgeMask == o.edgeMask && depth == o.depth && radius == o.radius;
 
         public override bool Equals(object obj) => obj is ShapeKey o && Equals(o);
 
-        public override int GetHashCode() => (sum ^ (xor * 31UL)).GetHashCode() ^ count ^ (mapOrigin * 7919);
+        public override int GetHashCode() => (sum ^ (xor * 31UL)).GetHashCode() ^ count ^ (edgeMask * 7919);
     }
 
     // A caller that knows when its cell set changes keeps one of these, so a frame with no change skips the
@@ -94,28 +94,43 @@ public static class FieldEdgeDrawer
             return;
         }
 
+        IntVec3 size = map.Size;
         int minX = int.MaxValue, minZ = int.MaxValue, maxX = int.MinValue, maxZ = int.MinValue;
+        int inCount = 0;
         for (int i = 0; i < count; i++)
         {
             IntVec3 c = cells[i];
+            if ((uint)c.x >= (uint)size.x || (uint)c.z >= (uint)size.z)
+            {
+                continue;
+            }
+            inCount++;
             if (c.x < minX) minX = c.x;
             if (c.z < minZ) minZ = c.z;
             if (c.x > maxX) maxX = c.x;
             if (c.z > maxZ) maxZ = c.z;
         }
+        if (inCount == 0)
+        {
+            return;
+        }
 
-        ShapeKey key = new ShapeKey { count = count, width = maxX - minX + 1, height = maxZ - minZ + 1, depth = depth, radius = cornerRadius };
+        ShapeKey key = new ShapeKey { count = inCount, width = maxX - minX + 1, height = maxZ - minZ + 1, depth = depth, radius = cornerRadius };
         for (int i = 0; i < count; i++)
         {
-            ulong h = Mix((uint)(cells[i].x - minX) | ((ulong)(uint)(cells[i].z - minZ) << 32));
+            IntVec3 c = cells[i];
+            if ((uint)c.x >= (uint)size.x || (uint)c.z >= (uint)size.z)
+            {
+                continue;
+            }
+            ulong h = Mix((uint)(c.x - minX) | ((ulong)(uint)(c.z - minZ) << 32));
             key.sum += h;
             key.xor ^= h;
         }
-        IntVec3 size = map.Size;
-        if (minX <= 0 || minZ <= 0 || maxX >= size.x - 1 || maxZ >= size.z - 1)
-        {
-            key.mapOrigin = minX * 100003 + minZ + 1;
-        }
+        if (minX == 0) key.edgeMask |= 1;
+        if (minZ == 0) key.edgeMask |= 2;
+        if (maxX == size.x - 1) key.edgeMask |= 4;
+        if (maxZ == size.z - 1) key.edgeMask |= 8;
 
         if (handle != null)
         {
@@ -176,7 +191,11 @@ public static class FieldEdgeDrawer
         listShape.Reset(map, minX, minZ, maxX, maxZ);
         for (int i = 0; i < cells.Count; i++)
         {
-            listShape.Add(cells[i]);
+            IntVec3 c = cells[i];
+            if (c.InBounds(map))
+            {
+                listShape.Add(c);
+            }
         }
 
         verts.Clear();
@@ -210,7 +229,11 @@ public static class FieldEdgeDrawer
         listShape.Reset(map, minX, minZ, maxX, maxZ);
         for (int i = 0; i < cells.Count; i++)
         {
-            listShape.Add(cells[i]);
+            IntVec3 c = cells[i];
+            if (c.InBounds(map))
+            {
+                listShape.Add(c);
+            }
         }
 
         verts.Clear();
