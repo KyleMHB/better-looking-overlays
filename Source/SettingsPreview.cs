@@ -95,13 +95,14 @@ public static class SettingsPreview
     {
         public float zoneFill, overlayFill, areaFill;
         public LineStyle lineStyle;
-        public bool rounded, patterns;
+        public bool rounded, patterns, highlightSelectedPattern;
         // Pattern choices are compared through ZoneFill.Revision, which moves on every change of them.
         public int revision;
         public int width, height;
 
         public bool Equals(Snapshot o) => zoneFill == o.zoneFill && overlayFill == o.overlayFill && areaFill == o.areaFill
-            && lineStyle == o.lineStyle && rounded == o.rounded && patterns == o.patterns && revision == o.revision
+            && lineStyle == o.lineStyle && rounded == o.rounded && patterns == o.patterns
+            && highlightSelectedPattern == o.highlightSelectedPattern && revision == o.revision
             && width == o.width && height == o.height;
 
         public override bool Equals(object obj) => obj is Snapshot o && Equals(o);
@@ -194,6 +195,7 @@ public static class SettingsPreview
             lineStyle = settings.lineStyle,
             rounded = settings.roundedCorners,
             patterns = settings.fillPatterns,
+            highlightSelectedPattern = settings.highlightSelectedPattern,
             revision = ZoneFill.Revision,
             width = width,
             height = height,
