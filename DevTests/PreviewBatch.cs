@@ -9,8 +9,8 @@ using Verse;
 namespace BetterLookingOverlays.DevTests;
 
 // Shoots the Workshop preview: one round stockpile coloured white on smoothed slate, as vanilla draws it when selected,
-// with the mod's defaults and with the crosshatch pattern. tools/workshop_preview.py cuts each into a sticker. Not part
-// of run-all.
+// with the mod's defaults, with a 30% fill and with the crosshatch pattern. tools/workshop_preview.py cuts the last
+// three into stickers; the preview doesn't use the vanilla shot. Not part of run-all.
 public sealed class PreviewBatch : Batch
 {
     // A small zone on a close camera: the outline's width is in cells, so it reads at thumbnail size. The look sits half a
@@ -84,6 +84,11 @@ public sealed class PreviewBatch : Batch
             ZoneFill.Apply();
             foreach (var w in OverlayProbe.Shoot(ctx, "preview-ours", shots, 20)) yield return w;
 
+            s.zoneFill = 0.3f;
+            ZoneFill.Apply();
+            foreach (var w in OverlayProbe.Shoot(ctx, "preview-fill30", shots, 20)) yield return w;
+
+            s.zoneFill = BetterLookingOverlaysSettings.DefaultZoneFill;
             s.fillPatterns = true;
             ZonePatterns.SetPattern(ZonePatterns.StockpileKey, FillPattern.Crosshatch);
             ZoneFill.Apply();
@@ -106,7 +111,7 @@ public sealed class PreviewBatch : Batch
 
         var c2 = ctx.Begin("preview.shots").Observe("shots", shots.Count.ToString());
         c2.Evidence(string.Join(", ", shots));
-        c2.Check(shots.Count == 3, "a preview screenshot was not written"); // not translated
+        c2.Check(shots.Count == 4, "a preview screenshot was not written"); // not translated
     }
 
     private static void Daylight(Map map)

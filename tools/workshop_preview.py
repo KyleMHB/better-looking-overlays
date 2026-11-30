@@ -3,8 +3,8 @@
 Usage:
   python tools/workshop_preview.py
 
-Three die-cut stickers of one round white stockpile on a sunburst, under the title: as the base game draws it when
-selected, with the mod's defaults and with the crosshatch fill pattern. Every sticker gets the same levels stretch, so
+Three die-cut stickers of one round white stockpile on a sunburst, under the title: with the mod's defaults, with a 30%
+fill and with the crosshatch fill pattern. Every sticker gets the same levels stretch, so
 none is brightened more than another. The newest blo-preview run is used unless BLO_PREVIEW_RUN names a run folder. The
 title comes from the English Keyed file.
 """
@@ -33,8 +33,8 @@ MARGIN = 0.15
 STICKER_WIDTH, STICKER_OUTLINE = 250, 12
 # Shot, rotation and top-left position on the canvas.
 STICKERS = [
-    ("vanilla", 10, (640, 50)),
-    ("ours", -8, (950, 110)),
+    ("ours", 10, (640, 50)),
+    ("fill30", -8, (950, 110)),
     ("crosshatch", 6, (850, 330)),
 ]
 TITLE_SIZES = (92, 110)
