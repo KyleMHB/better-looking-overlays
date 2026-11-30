@@ -83,6 +83,26 @@ GIFS = {
 }
 
 
+# Single frames for description sections with nothing to animate: name: (width, mark, crop). Taken a moment after the
+# mark, like the gallery, so the change has settled.
+RING = (820, 820, 1672, 60)
+WINDOW = (1400, 1080, 580, 180)
+STILL_SETTLE = 1.2
+STILLS = {
+    "blo-radius-ring": (600, "compare-ours", RING),
+    "blo-settings": (800, "settings-labels", WINDOW),
+}
+
+
+def render_still(name, width, mark, crop):
+    run = art.run_folder()
+    w, h, x, y = crop
+    frame = art.frame_at(run, art.mark_times(run)[mark] + STILL_SETTLE)
+    out = OUT / (name + ".png")
+    frame.crop((x, y, x + w, y + h)).resize((width, round(width * h / w)), Image.LANCZOS).convert("RGB").save(out)
+    print(f"Wrote {out.relative_to(art.ROOT)} from {run.name}")
+
+
 def label_png(label, size, path):
     """A transparent layer the size of the GIF with the segment's chip in its top-left corner."""
     img = Image.new("RGBA", size, (0, 0, 0, 0))
@@ -121,9 +141,12 @@ def render(name, width, segments):
 
 if __name__ == "__main__":
     wanted = sys.argv[1:]
-    unknown = [n for n in wanted if n not in GIFS]
+    unknown = [n for n in wanted if n not in GIFS and n not in STILLS]
     if unknown:
-        sys.exit(f"unknown GIF {unknown}; choose from {', '.join(GIFS)}")
+        sys.exit(f"unknown image {unknown}; choose from {', '.join([*GIFS, *STILLS])}")
     for gif, (width, segments) in GIFS.items():
         if not wanted or gif in wanted:
             render(gif, width, segments)
+    for still, (width, mark, crop) in STILLS.items():
+        if not wanted or still in wanted:
+            render_still(still, width, mark, crop)

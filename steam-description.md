@@ -15,7 +15,7 @@ It only changes how things look. You can add it to or remove it from an existing
 The selected zone gets a lighter border with a bright glow, so you know which zone you're editing.
 
 [h2]Rings, previews and areas[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-gallery-03-other-overlays.png[/img]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-radius-ring.png[/img]
 Turret and lamp ranges, placement previews, animal pens and room highlights get the same outline. Home, allowed, roof and clearing areas get borders too, with their own fill strength. Debug overlays stay as they are.
 
 [h2]Stronger fill[/h2]
@@ -50,7 +50,7 @@ Zones and overlays use the new look as soon as the game loads, with no setup.
 
 To change the look, open Options > Mod Settings > Better Looking Overlays. The settings window has a live preview, so you can see each change before you close it.
 
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-gallery-10-settings.png[/img]
+[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-settings.png[/img]
 
 [h1]Settings[/h1]
 [list]
