@@ -22,7 +22,7 @@ public sealed class ModHarness : HarnessSettings
     {
         new PatchesBatch(), new LookBatch(), new HomeAreaBatch(), new SettingsWindowBatch(), new TimingBatch(), new BehaviourBatch(),
         // Films the Workshop footage; run on its own with --record, never under run-all.
-        new ShowcaseBatch(),
+        new ShowcaseBatch(), new PreviewBatch(),
     };
 
     // The look batches are showcases (their own camera, no progress panel over the screenshots) and take long: they run

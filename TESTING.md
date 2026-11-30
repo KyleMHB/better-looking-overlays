@@ -108,6 +108,8 @@ Done by eye, because the harness cannot judge layout or wording.
 
 The crops in the three scripts are frame pixels for the batch's cameras. A change to the scene or cameras in `ShowcaseBatch.cs` needs them checked again.
 
+`blo-preview`, also outside `run-all`, shoots `About/Preview.png`'s three panels: one round stockpile coloured white (at vanilla's 9% alpha) as the base game draws it, with the mod's defaults, and with the crosshatch pattern. Run `python tools/blo_test.py run blo-preview --seed 1` with the display awake, then `python tools/workshop_preview.py`, which uses the newest blo-preview run unless `BLO_PREVIEW_RUN` names one. Deploy afterwards: the preview is part of the installed mod.
+
 ## Result recording
 
 ### 2026-11-29 - Ticket 08 first run
