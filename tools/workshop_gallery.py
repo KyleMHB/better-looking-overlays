@@ -13,26 +13,32 @@ import sys
 from PIL import Image, ImageDraw
 
 import overlay_art as art
-from overlay_art import fit, font, setting_chip, shadowed
+import workshop_preview as preview
+from overlay_art import setting_chip
 
 OUT = art.ROOT / "docs" / "images" / "workshop"
 CANVAS = (1920, 1080)
-BG = (38, 36, 33, 255)
+BORDER = 10
 # Seconds after a mark at which its frame is taken: past the picture's lag, inside the beat's hold.
 SETTLE = 1.2
+# The panels start below the title.
+TOP = 150
 
-# Crops (width, height, left, top) in 2560x1440 frame pixels; see render_workshop_gifs.py for the cameras.
-ZONES = (1600, 900, 90, 380)
-RING = (1600, 900, 860, 40)
-CLOSE = (2048, 1152, 260, 40)
-FLOOR_NAMES = (1280, 720, 380, 120)
-PATTERN_CLOSE = (2016, 1134, 352, 52)
-PATTERN_TILE = (1024, 576, 320, 610)
-# The L-shaped stockpile on the close camera (frame 1460-2180 x 450-1170): whole, with its floor name clear of the chip,
-# and its outer bottom-right corner, enlarged so a one-cell dash reads (the selected line is always solid).
-STOCKPILE = (1050, 840, 1295, 345)
+# Crops (width, height, left, top) in 2560x1440 frame pixels; see render_workshop_gifs.py for the cameras. Each is tight on
+# one subject so it is shown at or above its frame size: zoomed out, the border and glow are a few pixels wide and vanish.
+# The compare camera (also selected and fill): the L-shaped stockpile, the stockpile with the dump beside it, the ring.
+STOCKPILE = (540, 540, 955, 670)
+STOCKPILE_DUMP = (600, 640, 980, 535)
+RING = (740, 740, 1712, 100)
+# The close camera (corners, floor names): the stockpile, and the two floor names on the right.
+CLOSE_STOCKPILE = (700, 700, 1410, 450)
+FLOOR_NAMES = (800, 400, 1400, 200)
+# The pattern camera: the stockpile, and the growing zone's top-left corner.
+PATTERN_STOCKPILE = (760, 760, 1440, 430)
+PATTERN_TILE = (480, 270, 370, 620)
+# The stockpile's outer bottom-right corner on the lineup camera, enlarged so a one-cell dash reads.
 STOCKPILE_CORNER = (480, 270, 1840, 935)
-WINDOW = (1920, 1080, 320, 180)
+WINDOW = (1400, 1080, 580, 180)
 PATTERNS = ["Diagonal", "Crosshatch", "Dots", "Horizontal", "Waves", "Vertical", "Grid", "Zigzag", "Bricks", "Rings", "Crosses"]
 
 
@@ -55,26 +61,35 @@ class Frames:
 
 
 def canvas(title):
-    img = Image.new("RGBA", CANVAS, BG)
-    shadowed(img, (CANVAS[0] / 2, 64), title, fit(title, 64, CANVAS[0] - 120), fill=art.CREAM, blur=6, offset=3)
+    """The preview image's sunburst under an outlined cream title, so the gallery reads as one set with it."""
+    img = preview.sunburst().resize(CANVAS, Image.LANCZOS)
+    size = 76
+    while art.font(size).getlength(title.lower()) + 2 * preview.STROKE > CANVAS[0] - 120:
+        size -= 2
+    width = art.font(size).getlength(title.lower())
+    preview.lettering(img, ((CANVAS[0] - width) / 2, 102), title, size, preview.CREAM)
     return img
 
 
 def framed(img, tile, xy, chip=None):
-    """A tile with a thin cream frame and, optionally, a setting chip in its top-left corner."""
+    """A tile cut out like the preview's stickers: a thick ink outline over a hard drop shadow, and optionally a
+    setting chip in its top-left corner."""
     x, y = xy
-    ImageDraw.Draw(img).rectangle([x - 3, y - 3, x + tile.width + 2, y + tile.height + 2], fill=(235, 225, 200, 90))
+    draw = ImageDraw.Draw(img, "RGBA")
+    o = BORDER
+    draw.rectangle([x - o + 8, y - o + 10, x + tile.width + o + 7, y + tile.height + o + 9], fill=preview.SHADOW)
+    draw.rectangle([x - o, y - o, x + tile.width + o - 1, y + tile.height + o - 1], fill=preview.INK)
     img.alpha_composite(tile, (x, y))
     if chip:
         text, on = art.chip_text(chip) if isinstance(chip, tuple) else (chip, None)
-        setting_chip(img, (x + 12, y + 12), text, on, tile.width - 24, size=max(18, tile.width // 26))
+        setting_chip(img, (x + 12, y + 12), text, on, tile.width - 24, size=min(36, max(18, tile.width // 26)))
 
 
-def grid(img, frames, cells, cols, top, gap=24, bottom=40):
+def grid(img, frames, cells, cols, top=TOP, gap=44, bottom=44):
     """Tiles of one aspect in a centred grid below `top`. cells: [(mark, crop, chip), ...]."""
     rows = (len(cells) + cols - 1) // cols
     aspect = cells[0][1][1] / cells[0][1][0]
-    width = (CANVAS[0] - 80 - gap * (cols - 1)) // cols
+    width = (CANVAS[0] - 100 - gap * (cols - 1)) // cols
     height = round(width * aspect)
     room = CANVAS[1] - top - bottom
     if rows * height + gap * (rows - 1) > room:
@@ -88,71 +103,89 @@ def grid(img, frames, cells, cols, top, gap=24, bottom=40):
 
 # ---------- the images ----------
 
-def vanilla_vs_ours(frames):
-    """The same zones, areas and ring as the base game draws them, and with the mod."""
-    img = canvas("the base game, then with better looking overlays")
-    vanilla = ("BetterLookingOverlays_VanillaZone", "", None)
-    ours = ("BetterLookingOverlays_SettingsCategory", "", None)
-    grid(img, frames, [
-        ("compare-vanilla", ZONES, vanilla), ("compare-ours", ZONES, ours),
-        ("compare-vanilla", RING, vanilla), ("compare-ours", RING, ours),
-    ], 2, 130)
+VANILLA = ("BetterLookingOverlays_VanillaZone", "", None)
+OURS = ("BetterLookingOverlays_SettingsCategory", "", None)
+
+
+def pair(title, frames, crop, left, right):
+    """The same crop twice, side by side: [(mark, chip), (mark, chip)]."""
+    img = canvas(title)
+    grid(img, frames, [(mark, crop, chip) for mark, chip in (left, right)], 2)
     return img
 
 
-def lineup(frames):
-    """One stockpile four ways, large: vanilla, the mod's defaults, a strong fill, and patterns with floor names."""
-    img = canvas("one stockpile, four ways")
-    grid(img, frames, [
-        ("lineup-vanilla", STOCKPILE, art.keyed()["BetterLookingOverlays_VanillaZone"].lower()),
-        ("lineup-default", STOCKPILE, "better looking overlays defaults"),
-        ("lineup-fill-high", STOCKPILE, ("BetterLookingOverlays_ZoneFill", "35", None)),
-        ("lineup-patterns-labels", STOCKPILE, "fill patterns and floor names"),
-    ], 2, 130, gap=24)
+def vanilla_vs_ours(frames):
+    return pair("base game vs this mod", frames, STOCKPILE,
+                ("compare-vanilla", VANILLA), ("compare-ours", OURS))
+
+
+def selected_zone(frames):
+    return pair("selected zones stand out", frames, STOCKPILE,
+                ("selected-vanilla", VANILLA), ("selected-ours", OURS))
+
+
+def other_overlays(frames):
+    return pair("radius rings too", frames, RING,
+                ("compare-vanilla", VANILLA), ("compare-ours", OURS))
+
+
+def fill_strength(frames):
+    return pair("stronger fill if you need it", frames, STOCKPILE_DUMP,
+                ("fill-default", ("BetterLookingOverlays_ZoneFill", "9", None)),
+                ("fill-strong", ("BetterLookingOverlays_ZoneFill", "30", None)))
+
+
+def patterns(frames):
+    img = canvas(f"{len(PATTERNS)} fill patterns")
+    shown = ["Diagonal", "Crosshatch", "Waves", "Bricks", "Rings", "Zigzag"]
+    grid(img, frames, [("pattern-" + p.lower(), PATTERN_TILE, art.keyed()["BetterLookingOverlays_Pattern_" + p])
+                       for p in shown], 3)
     return img
 
 
 def line_styles(frames):
-    # The stockpile's outer corner enlarged with patterns off, so a one-cell dash reads.
     img = canvas("four line styles")
     grid(img, frames, [
-        ("lineup-line-" + mark, STOCKPILE_CORNER, ("BetterLookingOverlays_LineStyle", "BetterLookingOverlays_LineStyle_" + key, None))
+        ("lineup-line-" + mark, STOCKPILE_CORNER, art.keyed()["BetterLookingOverlays_LineStyle_" + key].lower())
         for mark, key in [("solid", "Solid"), ("dashed", "Dashed"), ("longdash", "LongDash"), ("dotted", "Dotted")]
-    ], 2, 130, gap=24)
+    ], 2)
     return img
 
 
-def patterns(frames):
-    img = canvas(f"{len(PATTERNS)} fill patterns, chosen per zone and area type")
-    cells = [("patterns-on", PATTERN_TILE, "each type's default")]
-    cells += [("pattern-" + p.lower(), PATTERN_TILE, art.keyed()["BetterLookingOverlays_Pattern_" + p]) for p in PATTERNS]
-    grid(img, frames, cells, 4, 130, gap=18)
-    return img
+def rounded_corners(frames):
+    return pair("rounded corners", frames, CLOSE_STOCKPILE,
+                ("corners-off", ("BetterLookingOverlays_RoundedCorners", "", False)),
+                ("corners-on", ("BetterLookingOverlays_RoundedCorners", "", True)))
 
 
-def options(frames):
-    img = canvas("rounded corners, highlights, floor names and fill strength")
-    grid(img, frames, [
-        ("corners-on", CLOSE, ("BetterLookingOverlays_RoundedCorners", "", True)),
-        ("highlight-on", PATTERN_CLOSE, ("BetterLookingOverlays_HighlightSelectedPattern", "", True)),
-        ("labels-on", FLOOR_NAMES, ("BetterLookingOverlays_FloorLabels", "", True)),
-        ("fill-strong", ZONES, ("BetterLookingOverlays_ZoneFill", "30", None)),
-    ], 2, 130)
+def highlight(frames):
+    return pair("selected pattern lights up", frames, PATTERN_STOCKPILE,
+                ("highlight-off", ("BetterLookingOverlays_HighlightSelectedPattern", "", False)),
+                ("highlight-on", ("BetterLookingOverlays_HighlightSelectedPattern", "", True)))
+
+
+def floor_names(frames):
+    img = canvas("zone names on the floor")
+    grid(img, frames, [("labels-on", FLOOR_NAMES, ("BetterLookingOverlays_FloorLabels", "", True))], 1)
     return img
 
 
 def settings(frames):
-    img = canvas("every option in the mod settings, with a live preview")
-    grid(img, frames, [("settings-labels", WINDOW, None)], 1, 130)
+    img = canvas("live preview in settings")
+    grid(img, frames, [("settings-labels", WINDOW, None)], 1)
     return img
 
 
 IMAGES = {
     "vanilla-vs-ours": vanilla_vs_ours,
-    "lineup": lineup,
-    "line-styles": line_styles,
+    "selected-zone": selected_zone,
+    "other-overlays": other_overlays,
+    "fill-strength": fill_strength,
     "patterns": patterns,
-    "options": options,
+    "line-styles": line_styles,
+    "rounded-corners": rounded_corners,
+    "highlight": highlight,
+    "floor-names": floor_names,
     "settings": settings,
 }
 
@@ -166,6 +199,6 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for i, (name, make) in enumerate(IMAGES.items(), 1):
         if not wanted or name in wanted:
-            out = OUT / f"blo-gallery-{i}-{name}.png"
+            out = OUT / f"blo-gallery-{i:02}-{name}.png"
             make(frames).convert("RGB").save(out)
             print(f"Wrote {out.relative_to(art.ROOT)} from {frames.run.name}")
