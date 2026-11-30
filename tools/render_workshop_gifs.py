@@ -22,13 +22,15 @@ L = art.LEAD
 
 # Crops are (width, height, left, top) in 2560x1440 frame pixels. The batch films two cameras: WIDE holds the whole scene
 # (zones, allowed area and the placement ring), CLOSE holds the four zones, and the others are tighter on one part.
-WIDE = (2368, 1332, 96, 40)
-ZONES = (1600, 900, 90, 380)
+# The crops are tight on one subject: Steam shows description images about 640 pixels wide, so a wide crop shrinks the
+# border and glow to nothing. CLOSE is the whole close camera, used only for the floor names' zoom out.
 CLOSE = (2048, 1152, 260, 40)
-FLOOR_NAMES = (1280, 720, 380, 120)
-STOCKPILE_WIDE = (960, 540, 745, 670)
-STOCKPILE_CLOSE = (1280, 720, 1080, 455)
-PATTERN_CLOSE = (2016, 1134, 352, 52)
+STOCKPILE_DUMP = (640, 640, 960, 535)
+STOCKPILE = (540, 540, 955, 670)
+CLOSE_STOCKPILE = (700, 700, 1410, 450)
+FLOOR_NAMES = (640, 360, 1400, 200)
+PATTERN_STOCKPILE = (760, 760, 1440, 430)
+PATTERN_TILE = (800, 450, 370, 620)
 STOCKPILE_CORNER = (480, 270, 1840, 935)
 
 PATTERNS = ["Diagonal", "Crosshatch", "Dots", "Horizontal", "Waves", "Vertical", "Grid", "Zigzag", "Bricks", "Rings", "Crosses"]
@@ -39,13 +41,13 @@ LINE_STYLES = [("solid", "Solid"), ("dashed", "Dashed"), ("longdash", "LongDash"
 GIFS = {
     # The same colony as the base game draws it, then with the mod.
     "blo-vanilla-vs-ours": (640, [
-        ("compare-vanilla", L, 3.5, WIDE, ("BetterLookingOverlays_VanillaZone", "", None)),
-        ("compare-ours", L, 3.5, WIDE, ("BetterLookingOverlays_SettingsCategory", "", None)),
+        ("compare-vanilla", L, 3.5, STOCKPILE_DUMP, ("BetterLookingOverlays_VanillaZone", "", None)),
+        ("compare-ours", L, 3.5, STOCKPILE_DUMP, ("BetterLookingOverlays_SettingsCategory", "", None)),
     ]),
     # A selected stockpile: vanilla's edge strips, then the brighter border.
-    "blo-selected-zone": (560, [
-        ("selected-vanilla", L, 3.0, STOCKPILE_WIDE, ("BetterLookingOverlays_VanillaZone", "", None)),
-        ("selected-ours", L, 3.0, STOCKPILE_WIDE, ("BetterLookingOverlays_SettingsCategory", "", None)),
+    "blo-selected-zone": (600, [
+        ("selected-vanilla", L, 3.0, STOCKPILE, ("BetterLookingOverlays_VanillaZone", "", None)),
+        ("selected-ours", L, 3.0, STOCKPILE, ("BetterLookingOverlays_SettingsCategory", "", None)),
     ]),
     # The stockpile's outer corner enlarged with patterns off, so a one-cell dash reads (the selected line is always solid).
     "blo-line-styles": (640, [
@@ -53,20 +55,20 @@ GIFS = {
         for mark, key in LINE_STYLES
     ]),
     "blo-rounded-corners": (600, [
-        ("corners-off", L, 3.0, CLOSE, ("BetterLookingOverlays_RoundedCorners", "", False)),
-        ("corners-on", L, 3.0, CLOSE, ("BetterLookingOverlays_RoundedCorners", "", True)),
+        ("corners-off", L, 3.0, CLOSE_STOCKPILE, ("BetterLookingOverlays_RoundedCorners", "", False)),
+        ("corners-on", L, 3.0, CLOSE_STOCKPILE, ("BetterLookingOverlays_RoundedCorners", "", True)),
     ]),
     # Patterns off, each zone type's default, then all eleven in turn. Close and tight: the lines are faint by design.
     "blo-patterns": (640, [
-        ("patterns-off", L, 3.0, PATTERN_CLOSE, ("BetterLookingOverlays_FillPatterns", "", False)),
-        ("patterns-on", L, 3.0, PATTERN_CLOSE, ("BetterLookingOverlays_FillPatterns", "", True)),
+        ("patterns-off", L, 3.0, PATTERN_TILE, ("BetterLookingOverlays_FillPatterns", "", False)),
+        ("patterns-on", L, 3.0, PATTERN_TILE, ("BetterLookingOverlays_FillPatterns", "", True)),
     ] + [
-        ("pattern-" + p.lower(), L, 2.0, PATTERN_CLOSE, ("BetterLookingOverlays_FillPatterns", "BetterLookingOverlays_Pattern_" + p, None))
+        ("pattern-" + p.lower(), L, 2.0, PATTERN_TILE, ("BetterLookingOverlays_FillPatterns", "BetterLookingOverlays_Pattern_" + p, None))
         for p in PATTERNS
     ]),
     "blo-highlight": (560, [
-        ("highlight-off", L, 3.0, STOCKPILE_CLOSE, ("BetterLookingOverlays_HighlightSelectedPattern", "", False)),
-        ("highlight-on", L, 3.0, STOCKPILE_CLOSE, ("BetterLookingOverlays_HighlightSelectedPattern", "", True)),
+        ("highlight-off", L, 3.0, PATTERN_STOCKPILE, ("BetterLookingOverlays_HighlightSelectedPattern", "", False)),
+        ("highlight-on", L, 3.0, PATTERN_STOCKPILE, ("BetterLookingOverlays_HighlightSelectedPattern", "", True)),
     ]),
     # The names appear, then fade as the camera pulls out.
     "blo-floor-labels": (600, [
@@ -75,8 +77,8 @@ GIFS = {
         ("labels-zoom", 0.4, ("labels-zoomed", 1.2), CLOSE, ("BetterLookingOverlays_FloorLabels", "", True)),
     ]),
     "blo-fill-strength": (600, [
-        ("fill-default", L, 3.0, WIDE, ("BetterLookingOverlays_ZoneFill", "9", None)),
-        ("fill-strong", L, 3.0, WIDE, ("BetterLookingOverlays_ZoneFill", "30", None)),
+        ("fill-default", L, 3.0, STOCKPILE_DUMP, ("BetterLookingOverlays_ZoneFill", "9", None)),
+        ("fill-strong", L, 3.0, STOCKPILE_DUMP, ("BetterLookingOverlays_ZoneFill", "30", None)),
     ]),
 }
 

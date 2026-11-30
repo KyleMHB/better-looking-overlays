@@ -23,7 +23,7 @@ HARNESS_CANDIDATES = [
     Path("E:/Coding/Templates/tools/rimworld-dev-tests"),
     Path("E:/Coding/Rimworld/RimWorldDevTests"),
 ]
-RUN_NAME = "20261129-083918-blo-showcase-s1"
+RUN_NAME = "20261130-213159-blo-showcase-s1"
 RIMWORLD_FONT = ROOT.parent / "Configurable Quality" / "artifacts" / "steam-page-mockup" / "RimWordFont.ttf"
 if not RIMWORLD_FONT.is_file():  # in a git worktree ROOT.parent is not the workspace
     RIMWORLD_FONT = Path("E:/Coding/Rimworld/Configurable Quality/artifacts/steam-page-mockup/RimWordFont.ttf")
