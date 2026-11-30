@@ -6,7 +6,7 @@ It only changes how things look, so you can add it to or remove it from an exist
 
 ## Features
 
-- One border per zone in the zone's own colour, with an inward glow and a faint fill. The selected zone gets a lighter, thicker border.
+- One border per zone in the zone's own colour, with an inward glow and a faint fill. The selected zone gets a lighter border with a bright glow.
 - The same outline on radius rings, placement previews, animal pens and room highlights.
 - Borders on home, allowed, roof and clearing areas.
 - Solid, dashed, long dash or dotted lines, and rounded corners.

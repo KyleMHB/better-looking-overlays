@@ -63,8 +63,14 @@ public static class OverlayTextures
         return Color.Lerp(Mute(zoneColor), Color.white, 0.3f);
     }
 
-    // Selected zones: a solid line with a soft inner edge.
+    // Selected zones: a solid line with a bright glow fading inward, so the selection stands out as clearly as
+    // vanilla's white strips while keeping the zone's colour.
     public const float SelectedZoneWidth = 0.08f;
+    public const float SelectedGlowWidth = 0.5f;
+    public const float SelectedZoneDepth = SelectedZoneWidth + SelectedGlowWidth;
+    public static readonly Texture2D SelectedLineGlow = MakeProfile(SelectedZoneWidth / SelectedZoneDepth, 1f, 0.5f, LineStyle.Solid);
+
+    // A plain solid line with a soft inner edge.
     public static readonly Texture2D Line = MakeProfile(0.7f, 1f, 0f, LineStyle.Solid);
 
     private const int Rows = 128;
