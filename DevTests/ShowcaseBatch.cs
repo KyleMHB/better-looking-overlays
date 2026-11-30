@@ -12,7 +12,7 @@ using Verse;
 
 namespace BetterLookingOverlays.DevTests;
 
-// Films the Workshop footage, with --record --show-ui: one small colony scene (four zone types, a home area, an allowed area
+// Films the Workshop footage, with --record --show-ui: one small colony scene (four zone types, an allowed area
 // and a placement ring with its footprint), shown as vanilla draws it and then as the mod does, followed by each option:
 //   compare-*    the same scene, vanilla then ours, twice
 //   selected-*   the stockpile selected, vanilla's strips then our thin line
@@ -23,6 +23,8 @@ namespace BetterLookingOverlays.DevTests;
 //   highlight-*  the selected stockpile's pattern, plain then highlighted
 //   labels-*     zone names on the floor, then the camera pulling out as they fade
 //   fill-*       the default fills, then stronger zone and area fills
+//   lineup-*     the stockpile close up: vanilla, the defaults, a strong fill, patterns with floor names, then each
+//                line style with patterns off
 //   settings-*   the settings window and its live preview, switched through a few options
 // Writes shots.json (marks on the game's monotonic clock) to the run folder for tools/render_promo.py,
 // tools/render_workshop_gifs.py and tools/workshop_gallery.py. Vanilla is the mod's own per-type vanilla mode for zones, the
@@ -31,7 +33,7 @@ namespace BetterLookingOverlays.DevTests;
 public sealed class ShowcaseBatch : Batch
 {
     private const int Width = 56, Height = 34;
-    private const float Wide = 12f, Close = 8f;
+    private const float Wide = 13f, Close = 8f;
 
     public override string Id => "blo-showcase"; // not translated
     public override bool IsShowcase => true;
@@ -70,7 +72,16 @@ public sealed class ShowcaseBatch : Batch
         yield return Wait.Ticks(1);
         foreach (var w in Find.WindowStack.Windows.Where(w => w is Dialog_MessageBox || w is Dialog_NodeTree).ToList()) w.Close(false);
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        // The game marks home around every zone cell added while this is on, which would put a home area under every zone.
+        bool autoHome = Find.PlaySettings.autoHomeArea;
+        Find.PlaySettings.autoHomeArea = false;
+        ctx.Setup("Developer turned off the auto home area before making the zones"); // not translated
         CellRect room = OverlayProbe.ClearRoom(ctx, Width, Height);
+        // The dev tools' "Clear area" (roofs and everything destroyable), then one terrain under the whole shot, so the
+        // overlays sit on an even floor.
+        GenDebug.ClearArea(room, map);
+        foreach (IntVec3 cell in room) map.terrainGrid.SetTerrain(cell, TerrainDefOf.Concrete);
+        ctx.Setup($"Developer cleared {room} with the dev tools' clear area and set it all to concrete"); // not translated
         ClearScene();
         Daylight();
         ctx.Setup("Developer set midday and clear weather"); // not translated
@@ -96,8 +107,9 @@ public sealed class ShowcaseBatch : Batch
             ModHarness.FrameHook = () =>
             {
                 Find.CameraDriver.SetRootPosAndSize(look, size);
-                // The test colony's pawns post messages (role changes) that would sit over the shots.
+                // The test colony's pawns post messages and letters (role changes) that would sit over the shots.
                 Messages.Clear();
+                foreach (Letter letter in Find.LetterStack.LettersListForReading.ToList()) Find.LetterStack.RemoveLetter(letter);
                 foreach (Area a in drawAreas) a.MarkForDraw();
                 GenDraw.DrawRadiusRing(ringCentre, 6.9f);
                 GenDraw.DrawFieldEdges(footprint, Color.white, null, null, 3600);
@@ -224,43 +236,44 @@ public sealed class ShowcaseBatch : Batch
             OverlayProbe.ResetSettings();
             shown.Add("fill");
 
-            // ----- One stockpile under each look, same camera, for the gallery's side-by-side sheet -----
+            // ----- The stockpile close up, same camera: vanilla, the defaults, a strong fill, patterns with floor names (the
+            // gallery's side-by-side), and each line style with patterns off, close enough that the style reads -----
             Vector3 wideLook = look;
             look = zonesLook;
             size = Close;
             var lineup = new List<(string name, Action apply)>
             {
                 ("lineup-vanilla", () => Vanilla(ctx, true)),
-                ("lineup-fill-low", () => { Vanilla(ctx, false); OverlayProbe.Settings.zoneFill = 0.04f; ZoneFill.Apply(); }),
+                ("lineup-default", () =>
+                {
+                    Vanilla(ctx, false);
+                    OverlayProbe.ResetSettings();
+                    ZoneFill.Apply();
+                    ZoneFill.RebuildZoneMeshes();
+                }),
                 ("lineup-fill-high", () => { OverlayProbe.Settings.zoneFill = 0.35f; ZoneFill.Apply(); }),
+                ("lineup-patterns-labels", () =>
+                {
+                    OverlayProbe.Settings.zoneFill = BetterLookingOverlaysSettings.DefaultZoneFill;
+                    OverlayProbe.Settings.fillPatterns = true;
+                    OverlayProbe.Settings.floorLabels = true;
+                    ZoneFill.Apply();
+                    ZoneFill.RebuildZoneMeshes();
+                }),
             };
             foreach (LineStyle style in Enum.GetValues(typeof(LineStyle)))
             {
                 lineup.Add(("lineup-line-" + style.ToString().ToLowerInvariant(), () =>
                 {
-                    OverlayProbe.Settings.zoneFill = BetterLookingOverlaysSettings.DefaultZoneFill;
-                    OverlayProbe.Settings.fillPatterns = true;
+                    OverlayProbe.Settings.fillPatterns = false;
+                    OverlayProbe.Settings.floorLabels = false;
                     OverlayProbe.Settings.lineStyle = style;
-                    ZoneFill.Apply();
                     ZoneFill.RebuildZoneMeshes();
                 }));
             }
-            lineup.Add(("lineup-selected-plain", () =>
-            {
-                OverlayProbe.Settings.lineStyle = LineStyle.Solid;
-                OverlayProbe.Settings.fillPatterns = false;
-                ZoneFill.RebuildZoneMeshes();
-                Find.Selector.Select(stockpile, playSound: false, forceDesignatorDeselect: false);
-            }));
-            lineup.Add(("lineup-selected-highlight", () =>
-            {
-                OverlayProbe.Settings.fillPatterns = true;
-                OverlayProbe.Settings.highlightSelectedPattern = true;
-                ZoneFill.RebuildZoneMeshes();
-            }));
             foreach (var (name, apply) in lineup)
             {
-                foreach (var w in Beat(ctx, name, 1.5, apply)) yield return w;
+                foreach (var w in Beat(ctx, name, 2.2, apply)) yield return w;
             }
             Find.Selector.ClearSelection();
             OverlayProbe.ResetSettings();
@@ -312,6 +325,7 @@ public sealed class ShowcaseBatch : Batch
             config.sizeRange = range;
             Prefs.AdaptiveTrainingEnabled = tutor;
             Find.PlaySettings.showZones = showZones;
+            Find.PlaySettings.autoHomeArea = autoHome;
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
             File.WriteAllText(Path.Combine(OverlayProbe.RunDir(), "shots.json"),
                 "{\"marks\":[" + string.Join(",", marks.Select(m => $"{{\"name\":\"{m.name}\",\"t\":{Num(m.t)}}}")) + "]}");
@@ -376,13 +390,10 @@ public sealed class ShowcaseBatch : Batch
 
     // ---- scene building ----------------------------------------------------------------------------------------------
 
-    // A small base: a home area over a growing zone, an L-shaped stockpile, a dumping stockpile and a fishing zone, with an
+    // A small base: a growing zone, an L-shaped stockpile, a dumping stockpile and a fishing zone, with an
     // allowed area beside it and a building being placed (its ring and footprint).
     private void Colony(int x, int z)
     {
-        foreach (IntVec3 c in new CellRect(x, z, 26, 16)) map.areaManager.Home[c] = true;
-        drawAreas.Add(map.areaManager.Home);
-
         Zone growing = Make(new Zone_Growing(map.zoneManager), new CellRect(x + 2, z + 2, 10, 6));
         foreach (IntVec3 c in new CellRect(x + 9, z + 6, 3, 2)) growing.RemoveCell(c);
         stockpile = Make(new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager), new CellRect(x + 14, z + 2, 8, 4));

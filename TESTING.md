@@ -97,12 +97,12 @@ Done by eye, because the harness cannot judge layout or wording.
 
 ## Workshop footage
 
-`blo-showcase` films the Workshop art and is not part of `run-all`. It builds one small colony (four zone types, a home area, an allowed area, a range ring and a placement footprint) and shows it as the base game draws it, then with the mod, followed by each option and every fill pattern. "Vanilla" is the mod's own per-type vanilla mode for zones, an open `VanillaOverlayOptOut` scope for everything else, and the area prefix unpatched; the batch puts all three back when it ends. Each beat writes a mark to `shots.json` in the run folder.
+`blo-showcase` films the Workshop art and is not part of `run-all`. It builds one small colony (four zone types, an allowed area, a range ring and a placement footprint, on concrete laid over ground cleared with the dev tools' clear area and with the auto home area off) and shows it as the base game draws it, then with the mod, followed by each option and every fill pattern. It ends on the stockpile close up four ways (vanilla, the defaults, a 35% fill, patterns with floor names), then each line style with patterns off, unselected because the selected line is always solid. "Vanilla" is the mod's own per-type vanilla mode for zones, an open `VanillaOverlayOptOut` scope for everything else, and the area prefix unpatched; the batch puts all three back when it ends. Each beat writes a mark to `shots.json` in the run folder.
 
 1. Record, with the display awake: `python tools/blo_test.py run blo-showcase --seed 1 --record --show-ui --frames 12 --quit-on-finish`. No other RimWorld may be open.
-2. Render from the newest run (set `RUN_NAME` in `tools/overlay_art.py` to pin the run the published art came from, or `BLO_SHOWCASE_RUN` to a run folder):
+2. Render. `RUN_NAME` in `tools/overlay_art.py` pins the run the published art came from; empty it to use the newest run, or set `BLO_SHOWCASE_RUN` to a run folder:
    - `python tools/render_workshop_gifs.py`: the description GIFs, into `docs/images/workshop/`.
-   - `python tools/workshop_gallery.py`: the gallery images, into `docs/images/workshop/`. The first is the before and after.
+   - `python tools/workshop_gallery.py`: the gallery images, into `docs/images/workshop/`. The first is the before and after, the second the four-way stockpile, the third the line styles.
    - `python tools/render_promo.py --stills`: the promo video, into `work/promo/`, with stills to check each cut.
 3. Check the stills and GIFs by eye: no cut shows the previous look, crops hold their subject, and the faint pattern lines survive the GIF palette.
 

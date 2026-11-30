@@ -21,7 +21,7 @@ FPS = 12
 L = art.LEAD
 
 # Crops are (width, height, left, top) in 2560x1440 frame pixels. The batch films two cameras: WIDE holds the whole scene
-# (zones, home area, allowed area and the placement ring), CLOSE holds the four zones, and the others are tighter on one part.
+# (zones, allowed area and the placement ring), CLOSE holds the four zones, and the others are tighter on one part.
 WIDE = (2368, 1332, 96, 40)
 ZONES = (1600, 900, 90, 380)
 CLOSE = (2048, 1152, 260, 40)
@@ -29,6 +29,7 @@ FLOOR_NAMES = (1280, 720, 380, 120)
 STOCKPILE_WIDE = (960, 540, 745, 670)
 STOCKPILE_CLOSE = (1280, 720, 1080, 455)
 PATTERN_CLOSE = (2016, 1134, 352, 52)
+STOCKPILE_CORNER = (480, 270, 1840, 935)
 
 PATTERNS = ["Diagonal", "Crosshatch", "Dots", "Horizontal", "Waves", "Vertical", "Grid", "Zigzag", "Bricks", "Rings", "Crosses"]
 LINE_STYLES = [("solid", "Solid"), ("dashed", "Dashed"), ("longdash", "LongDash"), ("dotted", "Dotted")]
@@ -46,8 +47,9 @@ GIFS = {
         ("selected-vanilla", L, 3.0, STOCKPILE_WIDE, ("BetterLookingOverlays_VanillaZone", "", None)),
         ("selected-ours", L, 3.0, STOCKPILE_WIDE, ("BetterLookingOverlays_SettingsCategory", "", None)),
     ]),
-    "blo-line-styles": (600, [
-        ("line-" + mark, L, 2.2, ZONES, ("BetterLookingOverlays_LineStyle", "BetterLookingOverlays_LineStyle_" + key, None))
+    # The stockpile's outer corner enlarged with patterns off, so a one-cell dash reads (the selected line is always solid).
+    "blo-line-styles": (640, [
+        ("lineup-line-" + mark, L, 2.2, STOCKPILE_CORNER, ("BetterLookingOverlays_LineStyle", "BetterLookingOverlays_LineStyle_" + key, None))
         for mark, key in LINE_STYLES
     ]),
     "blo-rounded-corners": (600, [
