@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Added
+
+- Added support for Auto Mod Config (Continued), with an example preset in `Extras/Better-Looking-Overlays-AutoConfig`.
+
 ## 0.1.1 (2026-12-01)
 
 ### Fixed

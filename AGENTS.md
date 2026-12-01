@@ -17,6 +17,7 @@ Better Looking Overlays (packageId `kylemhb.betterlookingoverlays`) replaces van
 - `Source/`: the mod's C#. Intermediates go to `work/obj/<version>/`.
 - `1.6/Assemblies`, `1.7/Assemblies`: build output, selected by `LoadFolders.xml`. There is no root `Assemblies/`.
 - `Languages/English/Keyed/BetterLookingOverlays.xml`: English text.
+- `Extras/Better-Looking-Overlays-AutoConfig/`: an example Auto Mod Config preset, a separate mod a modlist curator copies into `RimWorld/Mods`. It is deployed inside the main mod and `LoadFolders.xml` does not name it, so the game never loads it from there. Its two settings files, one named for the local folder `BetterLookingOverlays` and one for the Workshop id 3848789276, have the same content and list every saved key; change them together when a setting is added. Keep its `Defs/Preset.xml` `<version>` at the mod version the preset was written for, and change it only when the preset's content changes. `About.xml` loads after `Garethp.ModlistConfigurator` so an import lands before the constructor reads settings.
 
 ## Commands
 

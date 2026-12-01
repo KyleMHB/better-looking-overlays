@@ -22,6 +22,10 @@ Subscribe on the Steam Workshop, or build it from source as below. It needs [Har
 
 Zones and overlays use the new look as soon as the game loads. To change it, open Options > Mod Settings > Better Looking Overlays. The settings window shows a live preview.
 
+### Auto Mod Config
+
+A modlist curator can ship Better Looking Overlays settings through [Auto Mod Config (Continued)](https://steamcommunity.com/sharedfiles/filedetails/?id=3586136174). This is optional, and the mod works without it. An example preset is in `Extras/Better-Looking-Overlays-AutoConfig`. Copy that folder into `RimWorld/Mods` as a separate mod and edit its settings files. There are two with the same content: `Mod_BetterLookingOverlays_BetterLookingOverlaysMod.xml` for a local install and `Mod_3848789276_BetterLookingOverlaysMod.xml` for a Workshop subscription. The comment in each file lists every key and its values. The first import of a preset replaces the player's saved settings. When you raise the preset's version, Auto Mod Config merges the changed settings into the player's and keeps the player's own edits.
+
 ## Building from source
 
 The project builds with the .NET SDK against RimWorld reference assemblies from NuGet.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Keep version equal to the Better Looking Overlays version the preset was written for. Change it only when the preset's
+       content changes: Auto Mod Config replaces the player's settings the first time it sees the preset, merges a changed
+       version into them later and ignores an unchanged one. -->
+  <ModlistConfigurator.ModlistPresetDef>
+    <defName>BetterLookingOverlaysDefaults</defName>
+    <presetLabel>Better Looking Overlays - Defaults</presetLabel>
+    <version>0.1.1</version>
+  </ModlistConfigurator.ModlistPresetDef>
+</Defs>

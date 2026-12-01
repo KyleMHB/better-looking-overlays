@@ -17,6 +17,7 @@
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
+    <li>Garethp.ModlistConfigurator</li>
   </loadAfter>
   <description>Replaces the soft, blocky edges around zones with a clean border in each zone's own colour and a glow that fades inward. You can see every zone without selecting it, and the selected zone turns brighter and thicker. Turret and lamp ranges, placement previews, animal pens and the other overlays vanilla draws the same way get the same clean outline.
 

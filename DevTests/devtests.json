@@ -6,7 +6,7 @@
   "devBuild": "work/devtests/BetterLookingOverlays.DevTests.dll",
   "devProject": "DevTests/BetterLookingOverlays.DevTests.csproj",
   "evidenceFolder": "BetterLookingOverlaysTests",
-  "runtimeFolders": ["About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures"],
+  "runtimeFolders": ["About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures", "Extras"],
   "runtimeFiles": ["LoadFolders.xml"],
   "modSets": {
     "default": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "ludeon.rimworld.ideology", "ludeon.rimworld.biotech", "ludeon.rimworld.anomaly", "ludeon.rimworld.odyssey", "kylemhb.betterlookingoverlays"],

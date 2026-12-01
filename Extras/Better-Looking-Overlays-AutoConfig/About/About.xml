@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Better Looking Overlays - AutoConfig preset</name>
+  <author>KyleMHB</author>
+  <packageId>kylemhb.betterlookingoverlays.autoconfig</packageId>
+  <supportedVersions>
+    <li>1.6</li>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>kylemhb.betterlookingoverlays</packageId>
+      <displayName>Better Looking Overlays</displayName>
+    </li>
+    <li>
+      <packageId>Garethp.ModlistConfigurator</packageId>
+      <displayName>Auto Mod Config (Continued)</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>kylemhb.betterlookingoverlays</li>
+    <li>Garethp.ModlistConfigurator</li>
+  </loadAfter>
+  <description>Optional example preset for Better Looking Overlays. It writes every setting at the mod's defaults. The first import replaces the saved Better Looking Overlays settings, and a later version merges only the changed settings. Copy it, edit the settings files and raise the version in its Defs file to ship your own. The settings files list every key and its values.</description>
+</ModMetaData>

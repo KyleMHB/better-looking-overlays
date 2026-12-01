@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SettingsBlock>
+  <ModSettings Class="BetterLookingOverlays.BetterLookingOverlaysSettings">
+    <!-- How this file works.
+         Auto Mod Config copies this file into the game's Config folder, replacing the player's saved Better Looking Overlays
+         settings. The file name is Mod_<install folder>_BetterLookingOverlaysMod.xml: one file is for a copy in a folder
+         named "BetterLookingOverlays", the other for the Workshop item 3848789276. Keep the two the same.
+         A key left out takes its default, so a file may hold only the keys you change. Every key is listed here at its default.
+         Booleans are true or false. Fills are 0 to 0.6, so 20% is written 0.2 (the settings page shows percent).
+
+         lineStyle: Solid, Dashed, LongDash, Dotted
+         roundedCorners: true, false
+         zoneFill, areaFill, overlayFill: fill strength of zones, of areas (home, allowed, roof and clearing) and of the other
+           overlays (radius rings, placement previews, pens)
+         floorLabels: true, false (zone names written on the floor)
+         fillPatterns: true, false
+         highlightSelectedPattern: true, false (the selected zone's pattern brightens with its border)
+         zonePatterns: a pattern per zone or area type, keyed by the type's full class name. A type left out keeps its
+           default: Dots for growing zones, Crosshatch for stockpiles, Diagonal for dumping stockpiles, Waves for fishing
+           zones and None for the rest.
+           Patterns: None, Diagonal, Crosshatch, Dots, Horizontal, Waves, Vertical, Grid, Zigzag, Bricks, Rings, Crosses
+           Vanilla keys: RimWorld.Zone_Stockpile, RimWorld.Zone_Stockpile.Dumping, RimWorld.Zone_Growing,
+             RimWorld.Zone_Fishing, RimWorld.Area_Home, RimWorld.Area_Allowed, RimWorld.Area_BuildRoof,
+             RimWorld.Area_NoRoof, RimWorld.Area_SnowOrSandClear, RimWorld.Area_PollutionClear
+           Example, keys and values in the same order:
+             <zonePatterns>
+               <keys><li>RimWorld.Zone_Growing</li><li>RimWorld.Area_Home</li></keys>
+               <values><li>Grid</li><li>Diagonal</li></values>
+             </zonePatterns>
+         vanillaZoneTypes: zone type keys, as above, drawn with the vanilla look, for example
+           <vanillaZoneTypes><li>RimWorld.Zone_Fishing</li></vanillaZoneTypes>
+    -->
+    <lineStyle>Solid</lineStyle>
+    <roundedCorners>false</roundedCorners>
+    <zoneFill>0.09</zoneFill>
+    <areaFill>0.2</areaFill>
+    <overlayFill>0.09</overlayFill>
+    <floorLabels>false</floorLabels>
+    <fillPatterns>false</fillPatterns>
+    <highlightSelectedPattern>false</highlightSelectedPattern>
+    <zonePatterns>
+      <keys />
+      <values />
+    </zonePatterns>
+    <vanillaZoneTypes />
+  </ModSettings>
+</SettingsBlock>

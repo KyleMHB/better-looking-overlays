@@ -13,7 +13,7 @@ if (-not $Skip16) {
     Invoke-RimWorldDotNetBuild -ProjectPath $project -BuildArguments @('/p:UseSharedCompilation=false', '/p:RimWorldVersion=1.6')
 }
 
-$folders = @("About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures") |
+$folders = @("About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures", "Extras") |
     Where-Object { Test-Path -LiteralPath (Join-Path $PSScriptRoot $_) }
 
 Invoke-RimWorldModDeploy `
