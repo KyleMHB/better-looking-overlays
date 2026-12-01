@@ -11,6 +11,7 @@ Better Looking Overlays (packageId `kylemhb.betterlookingoverlays`) replaces van
 - Take over the drawing at the one common point: a `Priority.First` prefix on the 5-argument `GenDraw.DrawFieldEdges`, plus `DrawRadiusRing`. Debug overlays stay vanilla.
 - Read `zone.color` live; never cache a zone's colour outside the mesh build.
 - Player-facing text goes through `Translate()` with keys starting `BetterLookingOverlays_` (see the Templates RimWorld guide, "Translatable by default").
+- Before publishing, use the `rimworld-translate` skill to bring Simplified Chinese and Russian to zero untranslated and zero outdated strings. Verify with `python ../RimWorldTranslate/rwtranslate.py --mod . status` and the translation check.
 
 ## Layout
 

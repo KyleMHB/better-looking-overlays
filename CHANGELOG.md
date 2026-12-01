@@ -8,6 +8,12 @@
 
 - Fixed an allowed area not showing, or flickering, while the mouse is over it in the schedule tab, a pawn's area selector or the expand and clear area menus.
 
+## 0.1.3 (2026-12-01)
+
+### Added
+
+- Added Simplified Chinese and Russian translations for the mod's in-game text.
+
 ## 0.1.2 (2026-12-01)
 
 ### Added

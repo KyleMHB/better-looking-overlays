@@ -7,7 +7,7 @@ Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly
 
 It only changes how things look. You can add it to or remove it from an existing save.
 
-[b]Mod version:[/b] 0.1.2
+[b]Mod version:[/b] 0.1.3
 
 [h1]Features[/h1]
 [h2]Selected zone[/h2]

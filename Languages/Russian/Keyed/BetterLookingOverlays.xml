@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<BetterLookingOverlays_SettingsCategory>Better Looking Overlays</BetterLookingOverlays_SettingsCategory>
+	<BetterLookingOverlays_ZoneFill>Заливка зон: {0}%</BetterLookingOverlays_ZoneFill>
+	<BetterLookingOverlays_OverlayFill>Заливка прочих наложений: {0}%</BetterLookingOverlays_OverlayFill>
+	<BetterLookingOverlays_AreaFill>Заливка областей: {0}%</BetterLookingOverlays_AreaFill>
+	<BetterLookingOverlays_ZoneTypeWithMod>{0} ({1})</BetterLookingOverlays_ZoneTypeWithMod>
+	<BetterLookingOverlays_FillPatterns>Узоры заливки</BetterLookingOverlays_FillPatterns>
+	<BetterLookingOverlays_FillPatternsTip>Добавляет узор к заливке зон и областей. Ниже можно выбрать узор для каждого типа.</BetterLookingOverlays_FillPatternsTip>
+	<BetterLookingOverlays_HighlightSelectedPattern>Подсвечивать узор выбранной зоны</BetterLookingOverlays_HighlightSelectedPattern>
+	<BetterLookingOverlays_HighlightSelectedPatternTip>При выборе зоны её узор становится светлее и совпадает по цвету с контуром.</BetterLookingOverlays_HighlightSelectedPatternTip>
+	<BetterLookingOverlays_Pattern_None>Без узора</BetterLookingOverlays_Pattern_None>
+	<BetterLookingOverlays_Pattern_Diagonal>Диагонали</BetterLookingOverlays_Pattern_Diagonal>
+	<BetterLookingOverlays_Pattern_Crosshatch>Косая сетка</BetterLookingOverlays_Pattern_Crosshatch>
+	<BetterLookingOverlays_Pattern_Dots>Точки</BetterLookingOverlays_Pattern_Dots>
+	<BetterLookingOverlays_Pattern_Horizontal>Горизонтали</BetterLookingOverlays_Pattern_Horizontal>
+	<BetterLookingOverlays_Pattern_Waves>Волны</BetterLookingOverlays_Pattern_Waves>
+	<BetterLookingOverlays_Pattern_Vertical>Вертикали</BetterLookingOverlays_Pattern_Vertical>
+	<BetterLookingOverlays_Pattern_Grid>Сетка</BetterLookingOverlays_Pattern_Grid>
+	<BetterLookingOverlays_Pattern_Zigzag>Зигзаг</BetterLookingOverlays_Pattern_Zigzag>
+	<BetterLookingOverlays_Pattern_Bricks>Кирпичная кладка</BetterLookingOverlays_Pattern_Bricks>
+	<BetterLookingOverlays_Pattern_Rings>Кольца</BetterLookingOverlays_Pattern_Rings>
+	<BetterLookingOverlays_Pattern_Crosses>Крестики</BetterLookingOverlays_Pattern_Crosses>
+	<BetterLookingOverlays_ZoneType_Growing>Посадки</BetterLookingOverlays_ZoneType_Growing>
+	<BetterLookingOverlays_ZoneType_Stockpile>Склад</BetterLookingOverlays_ZoneType_Stockpile>
+	<BetterLookingOverlays_ZoneType_Dumping>Свалка</BetterLookingOverlays_ZoneType_Dumping>
+	<BetterLookingOverlays_ZoneType_Fishing>Зона рыбалки</BetterLookingOverlays_ZoneType_Fishing>
+	<BetterLookingOverlays_PatternGroupZones>Зоны</BetterLookingOverlays_PatternGroupZones>
+	<BetterLookingOverlays_VanillaZone>Ваниль</BetterLookingOverlays_VanillaZone>
+	<BetterLookingOverlays_VanillaZoneTip>Отображает зоны этого типа как в базовой игре. При выборе видны слабая заливка и полосы по краям, без контура, свечения и узора.</BetterLookingOverlays_VanillaZoneTip>
+	<BetterLookingOverlays_PatternGroupAreas>Области</BetterLookingOverlays_PatternGroupAreas>
+	<BetterLookingOverlays_AreaType_Home>Домашняя область</BetterLookingOverlays_AreaType_Home>
+	<BetterLookingOverlays_AreaType_Allowed>Доступные области</BetterLookingOverlays_AreaType_Allowed>
+	<BetterLookingOverlays_AreaType_BuildRoof>Область строительства крыш</BetterLookingOverlays_AreaType_BuildRoof>
+	<BetterLookingOverlays_AreaType_NoRoof>Область удаления крыш</BetterLookingOverlays_AreaType_NoRoof>
+	<BetterLookingOverlays_AreaType_SnowOrSandClear>Область чистки снега и песка</BetterLookingOverlays_AreaType_SnowOrSandClear>
+	<BetterLookingOverlays_AreaType_PollutionClear>Область очистки от загрязнения</BetterLookingOverlays_AreaType_PollutionClear>
+	<BetterLookingOverlays_LineStyle>Стиль линии для зон и областей</BetterLookingOverlays_LineStyle>
+	<BetterLookingOverlays_LineStyle_Solid>Сплошная</BetterLookingOverlays_LineStyle_Solid>
+	<BetterLookingOverlays_LineStyle_Dashed>Штриховая</BetterLookingOverlays_LineStyle_Dashed>
+	<BetterLookingOverlays_LineStyle_LongDash>Длинные штрихи</BetterLookingOverlays_LineStyle_LongDash>
+	<BetterLookingOverlays_LineStyle_Dotted>Точечная</BetterLookingOverlays_LineStyle_Dotted>
+	<BetterLookingOverlays_RoundedCorners>Скруглённые углы</BetterLookingOverlays_RoundedCorners>
+	<BetterLookingOverlays_RoundedCornersTip>Скругляет внешние углы зон и областей. Свечение и заливка повторяют форму контура.</BetterLookingOverlays_RoundedCornersTip>
+	<BetterLookingOverlays_FloorLabels>Названия зон на земле</BetterLookingOverlays_FloorLabels>
+	<BetterLookingOverlays_FloorLabelsTip>Показывает название каждой зоны в её верхней левой клетке. При отдалении камеры названия постепенно исчезают.</BetterLookingOverlays_FloorLabelsTip>
+	<BetterLookingOverlays_FloorLabelsConflict>Мод Labels on Floor тоже включён и показывает названия зон. Отключите показ названий в одном из модов, чтобы подписи не дублировались.</BetterLookingOverlays_FloorLabelsConflict>
+	<BetterLookingOverlays_TdPackNote>Мод TD Enhancement Pack тоже включён и меняет контуры зон. Better Looking Overlays рисует собственные контуры, поэтому параметры контуров из TD Enhancement Pack здесь не действуют. Настройки TD Enhancement Pack сохраняются.</BetterLookingOverlays_TdPackNote>
+	<BetterLookingOverlays_SectionOutline>Контур</BetterLookingOverlays_SectionOutline>
+	<BetterLookingOverlays_SectionZoneExtras>Дополнительно для зон</BetterLookingOverlays_SectionZoneExtras>
+	<BetterLookingOverlays_ResetToDefaults>Сбросить настройки</BetterLookingOverlays_ResetToDefaults>
+	<BetterLookingOverlays_PreviewGrowing>Посадки 1</BetterLookingOverlays_PreviewGrowing>
+	<BetterLookingOverlays_PreviewDumping>Свалка 1</BetterLookingOverlays_PreviewDumping>
+	<BetterLookingOverlays_PreviewStockpile>Склад 1</BetterLookingOverlays_PreviewStockpile>
+	<BetterLookingOverlays_PreviewSelected>Склад 2</BetterLookingOverlays_PreviewSelected>
+</LanguageData>

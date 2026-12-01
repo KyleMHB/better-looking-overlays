@@ -1,5 +1,5 @@
 {
   "keyPrefix": "BetterLookingOverlays_",
   "hardcodedCheck": true,
-  "languages": []
+  "languages": ["ChineseSimplified", "Russian"]
 }

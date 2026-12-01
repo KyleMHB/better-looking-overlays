@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<BetterLookingOverlays_SettingsCategory>Better Looking Overlays</BetterLookingOverlays_SettingsCategory>
+	<BetterLookingOverlays_ZoneFill>区域填充：{0}%</BetterLookingOverlays_ZoneFill>
+	<BetterLookingOverlays_OverlayFill>其他叠加显示填充：{0}%</BetterLookingOverlays_OverlayFill>
+	<BetterLookingOverlays_AreaFill>范围填充：{0}%</BetterLookingOverlays_AreaFill>
+	<BetterLookingOverlays_ZoneTypeWithMod>{0}（{1}）</BetterLookingOverlays_ZoneTypeWithMod>
+	<BetterLookingOverlays_FillPatterns>填充图案</BetterLookingOverlays_FillPatterns>
+	<BetterLookingOverlays_FillPatternsTip>在各类区域和范围的填充中绘制图案。可在下方为每一类选择图案。</BetterLookingOverlays_FillPatternsTip>
+	<BetterLookingOverlays_HighlightSelectedPattern>高亮选中区域的图案</BetterLookingOverlays_HighlightSelectedPattern>
+	<BetterLookingOverlays_HighlightSelectedPatternTip>选中区域时，填充图案会变亮，颜色与边框一致。</BetterLookingOverlays_HighlightSelectedPatternTip>
+	<BetterLookingOverlays_Pattern_None>无</BetterLookingOverlays_Pattern_None>
+	<BetterLookingOverlays_Pattern_Diagonal>斜线</BetterLookingOverlays_Pattern_Diagonal>
+	<BetterLookingOverlays_Pattern_Crosshatch>交叉斜线</BetterLookingOverlays_Pattern_Crosshatch>
+	<BetterLookingOverlays_Pattern_Dots>圆点</BetterLookingOverlays_Pattern_Dots>
+	<BetterLookingOverlays_Pattern_Horizontal>横线</BetterLookingOverlays_Pattern_Horizontal>
+	<BetterLookingOverlays_Pattern_Waves>波浪线</BetterLookingOverlays_Pattern_Waves>
+	<BetterLookingOverlays_Pattern_Vertical>竖线</BetterLookingOverlays_Pattern_Vertical>
+	<BetterLookingOverlays_Pattern_Grid>网格</BetterLookingOverlays_Pattern_Grid>
+	<BetterLookingOverlays_Pattern_Zigzag>锯齿纹</BetterLookingOverlays_Pattern_Zigzag>
+	<BetterLookingOverlays_Pattern_Bricks>砖纹</BetterLookingOverlays_Pattern_Bricks>
+	<BetterLookingOverlays_Pattern_Rings>圆环</BetterLookingOverlays_Pattern_Rings>
+	<BetterLookingOverlays_Pattern_Crosses>十字纹</BetterLookingOverlays_Pattern_Crosses>
+	<BetterLookingOverlays_ZoneType_Growing>种植区</BetterLookingOverlays_ZoneType_Growing>
+	<BetterLookingOverlays_ZoneType_Stockpile>储存区</BetterLookingOverlays_ZoneType_Stockpile>
+	<BetterLookingOverlays_ZoneType_Dumping>垃圾储存区</BetterLookingOverlays_ZoneType_Dumping>
+	<BetterLookingOverlays_ZoneType_Fishing>钓鱼区</BetterLookingOverlays_ZoneType_Fishing>
+	<BetterLookingOverlays_PatternGroupZones>区域</BetterLookingOverlays_PatternGroupZones>
+	<BetterLookingOverlays_VanillaZone>原版</BetterLookingOverlays_VanillaZone>
+	<BetterLookingOverlays_VanillaZoneTip>按原版方式显示这类区域：保留淡色填充，选中时显示原版边缘条，省略模组的边框、辉光和图案。</BetterLookingOverlays_VanillaZoneTip>
+	<BetterLookingOverlays_PatternGroupAreas>范围</BetterLookingOverlays_PatternGroupAreas>
+	<BetterLookingOverlays_AreaType_Home>居住区</BetterLookingOverlays_AreaType_Home>
+	<BetterLookingOverlays_AreaType_Allowed>活动区</BetterLookingOverlays_AreaType_Allowed>
+	<BetterLookingOverlays_AreaType_BuildRoof>建造屋顶区</BetterLookingOverlays_AreaType_BuildRoof>
+	<BetterLookingOverlays_AreaType_NoRoof>移除屋顶区</BetterLookingOverlays_AreaType_NoRoof>
+	<BetterLookingOverlays_AreaType_SnowOrSandClear>除雪除沙区</BetterLookingOverlays_AreaType_SnowOrSandClear>
+	<BetterLookingOverlays_AreaType_PollutionClear>除污区</BetterLookingOverlays_AreaType_PollutionClear>
+	<BetterLookingOverlays_LineStyle>线型（区域和范围）</BetterLookingOverlays_LineStyle>
+	<BetterLookingOverlays_LineStyle_Solid>实线</BetterLookingOverlays_LineStyle_Solid>
+	<BetterLookingOverlays_LineStyle_Dashed>虚线</BetterLookingOverlays_LineStyle_Dashed>
+	<BetterLookingOverlays_LineStyle_LongDash>长虚线</BetterLookingOverlays_LineStyle_LongDash>
+	<BetterLookingOverlays_LineStyle_Dotted>点线</BetterLookingOverlays_LineStyle_Dotted>
+	<BetterLookingOverlays_RoundedCorners>圆角</BetterLookingOverlays_RoundedCorners>
+	<BetterLookingOverlays_RoundedCornersTip>将区域和范围的外侧拐角画成圆角。辉光和填充会随边框一起变圆。</BetterLookingOverlays_RoundedCornersTip>
+	<BetterLookingOverlays_FloorLabels>在地面显示区域名称</BetterLookingOverlays_FloorLabels>
+	<BetterLookingOverlays_FloorLabelsTip>在每个区域左上角的格子上显示名称。缩小视图时，名称会逐渐淡出。</BetterLookingOverlays_FloorLabelsTip>
+	<BetterLookingOverlays_FloorLabelsConflict>已加载 Labels on Floor，该模组也会显示区域名称。请关闭其中一项功能，避免名称重复显示。</BetterLookingOverlays_FloorLabelsConflict>
+	<BetterLookingOverlays_TdPackNote>已加载 TD Enhancement Pack，该模组也会修改区域边框。边框由本模组绘制，因此 TD Enhancement Pack 的区域边框选项在此不起作用。它的设置不会被修改。</BetterLookingOverlays_TdPackNote>
+	<BetterLookingOverlays_SectionOutline>边框</BetterLookingOverlays_SectionOutline>
+	<BetterLookingOverlays_SectionZoneExtras>区域附加选项</BetterLookingOverlays_SectionZoneExtras>
+	<BetterLookingOverlays_ResetToDefaults>恢复默认设置</BetterLookingOverlays_ResetToDefaults>
+	<BetterLookingOverlays_PreviewGrowing>种植区 1</BetterLookingOverlays_PreviewGrowing>
+	<BetterLookingOverlays_PreviewDumping>垃圾储存区 1</BetterLookingOverlays_PreviewDumping>
+	<BetterLookingOverlays_PreviewStockpile>储存区 1</BetterLookingOverlays_PreviewStockpile>
+	<BetterLookingOverlays_PreviewSelected>储存区 2</BetterLookingOverlays_PreviewSelected>
+</LanguageData>

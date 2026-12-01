@@ -56,6 +56,8 @@
 
   <!-- Player-facing C# text must go through Translate(); the shared checker fails the build on a hardcoded English literal. -->
   <Target Name="CheckTranslations" AfterTargets="Build" Condition="Exists('$(TranslateTool)')">
-    <Exec Command="python &quot;$(TranslateTool)&quot; --mod &quot;$(MSBuildThisFileDirectory)..&quot; check" />
+    <!-- The checker reports incomplete translations as notes. Both release languages are required here. -->
+    <Exec Command="python &quot;$(TranslateTool)&quot; --mod &quot;$(MSBuildThisFileDirectory)..&quot; check"
+          CustomErrorRegularExpression="^(ChineseSimplified|Russian): \d+ untranslated, \d+ outdated" />
   </Target>
 </Project>
