@@ -119,7 +119,7 @@ public sealed class LookBatch : Batch
             OverlayProbe.Settings.floorLabels = false;
             Finish(ctx, "look.floor-labels", shots, 2, "zone names at each zone's top-left cell at full strength, then faded out at a far zoom");
 
-            // ---- areas: home and an allowed area, drawn through the Area.MarkForDraw patch --------------------------------
+            // ---- areas: home and an allowed area, drawn through the Area.AreaUpdate patch --------------------------------
             ClearScene();
             shots = new List<string>();
             Home(room.minX + 3, room.minZ + 18, 14, 8);

@@ -102,8 +102,7 @@ public sealed class HomeAreaBatch : Batch
             // The cached draw of the same area, against vanilla's CellBoolDrawer draw of it. The mod's area state skips a second
             // call in one frame, so its frame marker is cleared before each timed call.
             var draw = ctx.Begin("perf.home-area-draw");
-            var markForDraw = AccessTools.Method(typeof(Area), nameof(Area.MarkForDraw));
-            var areaUpdate = AccessTools.Method(typeof(Area), "AreaUpdate");
+            var areaUpdate = AccessTools.Method(typeof(Area), nameof(Area.AreaUpdate));
             var states = AccessTools.Field(typeof(AreaOutlines), "states").GetValue(null);
             var stateOf = AccessTools.Method(states.GetType(), "GetOrCreateValue");
             var lastDrawn = AccessTools.Field(stateOf.ReturnType, "lastDrawnFrame");
@@ -111,10 +110,9 @@ public sealed class HomeAreaBatch : Batch
             {
                 lastDrawn.SetValue(stateOf.Invoke(states, new object[] { home }), -1);
                 home.MarkForDraw();
-                areaUpdate?.Invoke(home, null);
+                home.AreaUpdate();
             };
-            if (areaUpdate == null) draw.Evidence("Area.AreaUpdate was not found, so vanilla's actual draw (run from it) is not part of the timed call"); // not translated
-            var cost = PerfTiming.PatchCost(markForDraw, oneFrame, calls: 40);
+            var cost = PerfTiming.PatchCost(areaUpdate, oneFrame, calls: 40);
             cost.Report(draw, 1, "one frame of the whole-map home area");
             draw.Expect("patchedMsPerCall", "<= unpatchedMsPerCall");
             // Timing noise: allow a small absolute margin on top of vanilla's cost.

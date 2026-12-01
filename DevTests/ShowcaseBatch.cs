@@ -370,7 +370,7 @@ public sealed class ShowcaseBatch : Batch
         if (!areaUnpatched)
         {
             var harmony = new Harmony(BetterLookingOverlaysMod.HarmonyId);
-            harmony.Unpatch(AccessTools.Method(typeof(Area), nameof(Area.MarkForDraw)), HarmonyPatchType.Prefix, BetterLookingOverlaysMod.HarmonyId);
+            harmony.Unpatch(AccessTools.Method(typeof(Area), nameof(Area.AreaUpdate)), HarmonyPatchType.Prefix, BetterLookingOverlaysMod.HarmonyId);
             areaUnpatched = true;
         }
     }
@@ -381,7 +381,7 @@ public sealed class ShowcaseBatch : Batch
         optOut = default;
         if (areaUnpatched)
         {
-            new Harmony(BetterLookingOverlaysMod.HarmonyId).CreateClassProcessor(typeof(Area_MarkForDraw_Patch)).Patch();
+            new Harmony(BetterLookingOverlaysMod.HarmonyId).CreateClassProcessor(typeof(Area_AreaUpdate_Patch)).Patch();
             areaUnpatched = false;
         }
         OverlayProbe.Settings.vanillaZoneTypes = new List<string>();

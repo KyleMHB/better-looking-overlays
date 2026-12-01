@@ -39,7 +39,7 @@ public sealed class PatchesBatch : Batch
         var minimums = new (string method, int min)[]
         {
             ("BetterLookingOverlays.GenDraw_DrawFieldEdges_Patch.Prefix", 1),
-            ("BetterLookingOverlays.Area_MarkForDraw_Patch.Prefix", 1),
+            ("BetterLookingOverlays.Area_AreaUpdate_Patch.Prefix", 1),
             ("BetterLookingOverlays.Zone_AddCell_Patch.Postfix", 1),
             ("BetterLookingOverlays.Zone_RemoveCell_Patch.Prefix", 1),
             ("BetterLookingOverlays.Zone_CreateMaterial_Patch.Postfix", 1),

@@ -142,15 +142,24 @@ public static class GenDraw_DrawRadiusRing_Patch
 }
 
 // Areas draw through CellBoolDrawer, not DrawFieldEdges, so they need their own takeover.
-[HarmonyPatch(typeof(Area), nameof(Area.MarkForDraw))]
-public static class Area_MarkForDraw_Patch
+// Vanilla's MarkForDraw only sets wantDraw; the draw happens here, in Update. Hover widgets
+// (allowed area selectors, the expand/clear gizmo menus) mark the area from OnGUI, after the
+// frame has rendered, so drawing at the mark would miss the frame.
+[HarmonyPatch(typeof(Area), nameof(Area.AreaUpdate))]
+public static class Area_AreaUpdate_Patch
 {
+    private static readonly AccessTools.FieldRef<Area, CellBoolDrawer> drawerRef =
+        AccessTools.FieldRefAccess<Area, CellBoolDrawer>("drawer");
+    private static readonly AccessTools.FieldRef<CellBoolDrawer, bool> wantDrawRef =
+        AccessTools.FieldRefAccess<CellBoolDrawer, bool>("wantDraw");
+
     [HarmonyPriority(Priority.First)]
     public static bool Prefix(Area __instance)
     {
-        // Same conditions as vanilla.
-        if (__instance.Map == Find.CurrentMap && !Find.ScreenshotModeHandler.Active)
+        CellBoolDrawer drawer = drawerRef(__instance);
+        if (drawer != null && wantDrawRef(drawer))
         {
+            wantDrawRef(drawer) = false;
             AreaOutlines.Draw(__instance);
         }
         return false;
