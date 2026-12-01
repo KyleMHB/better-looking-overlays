@@ -13,7 +13,7 @@ public sealed class ModHarness : HarnessSettings
     public override string IdentityPrefix => "BloTest-";
     public override string EvidenceFolder => "BetterLookingOverlaysTests";
     public override string ColonyName => "Overlay Test Colony";
-    public override string[] RuntimeFolders => new[] { "About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures" };
+    public override string[] RuntimeFolders => new[] { "About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures", "Extras" };
     public override string[] RuntimeFiles => new[] { "LoadFolders.xml" };
     // Any error the mod logs fails the run: a drawing mod that throws in a per-frame patch spams the log and hides the overlay.
     public override bool FailOnModErrors => true;
