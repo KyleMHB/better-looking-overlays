@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 0.1.1 (2026-12-01)
+
+### Fixed
+
+- Fixed Build Coverage Preview showing no coverage colours while this mod was loaded.
+
 ## 0.1.0 (2026-11-30)
 
 First release.

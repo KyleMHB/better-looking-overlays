@@ -47,6 +47,7 @@ All batches live in `DevTests/`. Screenshots are named `blo-<scene>.png` in the 
 | `blo-behaviour` | `behaviour.canary`, `settings.*`, `zones.*`, `patterns.*`, `optout.*`, `overlays.*`, `labels.*`, `save.*` | Read from meshes and settings, no screenshots. Settings save and load back (an old file with no patterns loads an empty list) and reset to defaults. A zone's border follows its live colour and line style, its fill alpha follows the setting, a hidden zone draws nothing, and an edit on a section edge dirties the next section. Rounded corners move the fill from vanilla's layer to the mod's. Patterns follow the toggle and the per-type choice, with fallbacks for unknown names. Another mod's zone material is left alone. The opt-out scope nests and is reachable by reflection. Field edges with an altitude offset or ignored border cells keep vanilla. The selected zone gets the thin line, with its pattern only when both options are on. The label anchor follows edits and fades with zoom, and a selected pen goes through the mod. A saved game names nothing of the mod, and its zones still draw after the reload. |
 | `blo-look` | `look.*` | Zones, selected zone, the four line styles, rounded corners on and off (L, plus, notched block, one-cell zone, home area), fill patterns per vanilla type, floor labels near and far, areas, mortar and turret rings, a placement-style ring and footprint, a pen, a region debug overlay beside a ring. |
 | `blo-home-area` | `homearea.*`, `perf.home-area-*` | A 250x250 home area: screenshots, 32-bit index meshes, rebuild and per-frame cost. |
+| `blo-coverage-preview` | `compat.*` | Outside `run-all`, with `--mods coveragepreview`. Build Coverage Preview's range capture gets its cells and the mod draws nothing during it. |
 | `blo-settings-window` | `settings.*` | The window opens with its preview, the preview re-renders for each setting and not in idle frames, and it is freed when the window closes. |
 | `blo-timing` | `perf.*` | The spec's budgets, below. |
 
@@ -80,6 +81,7 @@ The shared `perf` batch (`run perf --mods perf`, Dubs 1.6.0.1) read 0 ms per tic
 | `default` | every build | all batches |
 | `tdpack` | seams | `run blo-patches blo-settings-window --mods tdpack`: our prefix still runs first and the settings window shows the TD Pack note |
 | `perf` | seams, release | `run perf --mods perf` |
+| `coveragepreview` | seams, release | `run blo-coverage-preview --mods coveragepreview`: Build Coverage Preview (`firework.buildcoveragepreview`) still captures a turret's ring and a trade beacon's shape, and rings outside a capture still go through the mod |
 | Labels on Floor | seams | Not installed on this machine, so no set exists. Add `falconne.LabelsOnFloor` to a `labels-on-floor` set once it is installed |
 | The user's full list | seams | `--mods full` with the player's active list |
 | 1.6 beta | release | Switch Steam to the 1.6 beta branch and run `blo-patches blo-look blo-home-area blo-settings-window` on the default set. The perf cases are skipped there |

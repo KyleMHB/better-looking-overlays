@@ -7,7 +7,7 @@ Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly
 
 It only changes how things look. You can add it to or remove it from an existing save.
 
-[b]Mod version:[/b] 0.1.0
+[b]Mod version:[/b] 0.1.1
 
 [h1]Features[/h1]
 [h2]Selected zone[/h2]
@@ -72,6 +72,7 @@ No DLC is needed. Zones and areas from DLCs and other mods get borders too.
 [*][b]Existing saves:[/b] safe to add or remove at any time. The mod adds no items, defs or save data.
 [*][b]Zone recolour mods:[/b] borders read each zone's colour live, so a recoloured zone gets a border in its new colour.
 [*][b]TD Enhancement Pack:[/b] works alongside it. This mod draws the zone borders, so TD Pack's zone border options have no effect. Its settings are left unchanged.
+[*][b]Build Coverage Preview:[/b] works alongside it from 0.1.1.
 [*][b]Labels on Floor:[/b] both mods can write zone names on the floor. If you use both, turn off one of them to avoid doubled names.
 [*][b]Combat Extended:[/b] not relevant. The mod changes no combat.
 [/list]
