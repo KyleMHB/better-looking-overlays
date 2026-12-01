@@ -112,7 +112,9 @@ internal static class OverlayProbe
     {
         var own = new[] { typeof(TestRunner).Assembly, typeof(OverlayProbe).Assembly };
         var popups = Find.WindowStack.Windows
-            .Where(w => w.layer == WindowLayer.Dialog && !(w is ImmediateWindow) && !own.Contains(w.GetType().Assembly))
+            // The settings window is the subject of the settings batch's screenshots, not a popup.
+            .Where(w => w.layer == WindowLayer.Dialog && !(w is ImmediateWindow) && !(w is RimWorld.Dialog_ModSettings)
+                && !own.Contains(w.GetType().Assembly))
             .ToList();
         foreach (Window w in popups) w.Close(doCloseSound: false);
         if (popups.Count > 0) ctx.Setup("Developer closed " + string.Join(", ", popups.Select(w => w.GetType().FullName))); // not translated
