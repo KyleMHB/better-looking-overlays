@@ -17,8 +17,21 @@ public static class VanillaOverlayOptOut
 {
     private static int depth;
 
-    /// <summary>True while at least one scope is open.</summary>
-    public static bool IsActive => depth > 0;
+    // Build Coverage Preview learns a building's range by running its placement drawing with a capturing prefix on
+    // DrawFieldEdges. Our prefixes run first and skip vanilla, so that capture would come back empty and its
+    // preview would never show. While it captures, everything is left to vanilla and to its prefix.
+    private static readonly AccessTools.FieldRef<bool> coveragePreviewCapturing = FindCoveragePreviewFlag();
+
+    private static AccessTools.FieldRef<bool> FindCoveragePreviewFlag()
+    {
+        FieldInfo field = AccessTools.TypeByName("BuildCoveragePreview.Startup")?.GetField("capturing", AccessTools.all);
+        return field != null && field.IsStatic && field.FieldType == typeof(bool)
+            ? AccessTools.StaticFieldRefAccess<bool>(field)
+            : null;
+    }
+
+    /// <summary>True while at least one scope is open, or another mod is capturing the overlays it asks for.</summary>
+    public static bool IsActive => depth > 0 || (coveragePreviewCapturing != null && coveragePreviewCapturing());
 
     /// <summary>
     /// Opens a scope. Wrap the drawing calls in <c>using (VanillaOverlayOptOut.Begin()) { ... }</c> so the
