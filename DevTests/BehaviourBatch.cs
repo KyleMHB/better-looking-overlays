@@ -56,6 +56,9 @@ public sealed class BehaviourBatch : Batch
 
     private const string SaveName = "BloTest-no-mod-data"; // not translated
     private Map map;
+    // Cases name cells from (20, 20) to (36, 44); they sit inside the cleared room at origin + (10..46, 10..60), since a
+    // modpack's map can have rock or ruins anywhere outside it.
+    private IntVec3 origin;
     private readonly List<Zone> zones = new List<Zone>();
     private readonly List<Thing> things = new List<Thing>();
 
@@ -68,7 +71,8 @@ public sealed class BehaviourBatch : Batch
     private IEnumerable<Wait> Checks(BatchContext ctx)
     {
         Kit.RemoveStartingColonists(ctx);
-        OverlayProbe.ClearRoom(ctx, 60, 50);
+        CellRect room = OverlayProbe.ClearRoom(ctx, 60, 50);
+        origin = new IntVec3(room.minX - 10, 0, room.minZ - 10);
         // The player's own saved settings are loaded at startup; every case starts from the shipped look.
         OverlayProbe.ResetSettings();
         Find.Selector.ClearSelection();
@@ -114,7 +118,7 @@ public sealed class BehaviourBatch : Batch
         // ---- A saved game names none of the mod's types, so the mod can leave a save. The zone stays for after the load. --
         if (ctx.Selected("save.no-mod-data") || ctx.Selected("save.zones-draw-after-load"))
         {
-            Zone kept = MakeStockpile(new CellRect(20, 40, 5, 4));
+            Zone kept = MakeStockpile(Rect(20, 40, 5, 4));
             ctx.Remember("keptCell", $"{kept.Cells[0].x},{kept.Cells[0].z}");
             ctx.Setup("Developer made a 5x4 stockpile at (20, 40) to check after the reload"); // not translated
             if (ctx.Selected("save.no-mod-data")) SaveHasNoModData(ctx);
@@ -130,7 +134,7 @@ public sealed class BehaviourBatch : Batch
         c.Observe("mapSize", map.Size.x).Observe("differences", string.Join(", ", Differences(OverlayProbe.Settings, fresh)));
         c.Step(map != null && Current.ProgramState == ProgramState.Playing, "a colony map is loaded and playing");
         c.Step(!Differences(OverlayProbe.Settings, fresh).Any(), "the live settings equal a freshly made settings object after reset");
-        Zone zone = MakeStockpile(new CellRect(20, 20, 4, 4));
+        Zone zone = MakeStockpile(Rect(20, 20, 4, 4));
         int verts = Regen(SectionOf(zone), typeof(SectionLayer_ZoneBorders)).verts;
         c.Observe("borderVerts", verts);
         c.Step(verts > 0, "a new 4x4 stockpile gets a border mesh from the mod's zone layer");
@@ -201,7 +205,7 @@ public sealed class BehaviourBatch : Batch
     private void LiveColour(BatchContext ctx)
     {
         var c = ctx.Begin("zones.border-follows-live-colour");
-        Zone zone = MakeStockpile(new CellRect(20, 20, 4, 4));
+        Zone zone = MakeStockpile(Rect(20, 20, 4, 4));
         Section section = SectionOf(zone);
         Color before = BorderColour(zone.color);
         c.Step(HasSubMesh(Regen(section, typeof(SectionLayer_ZoneBorders)).layer, m => Near(m.color, before)),
@@ -220,7 +224,7 @@ public sealed class BehaviourBatch : Batch
     private void LineStyleBaked(BatchContext ctx)
     {
         var c = ctx.Begin("zones.line-style-baked-into-border");
-        Zone zone = MakeStockpile(new CellRect(20, 20, 4, 4));
+        Zone zone = MakeStockpile(Rect(20, 20, 4, 4));
         Section section = SectionOf(zone);
         try
         {
@@ -243,7 +247,7 @@ public sealed class BehaviourBatch : Batch
     private void FillAlpha(BatchContext ctx)
     {
         var c = ctx.Begin("zones.fill-alpha-follows-setting");
-        Zone zone = MakeStockpile(new CellRect(20, 20, 4, 4));
+        Zone zone = MakeStockpile(Rect(20, 20, 4, 4));
         try
         {
             float a0 = zone.Material.color.a;
@@ -268,7 +272,7 @@ public sealed class BehaviourBatch : Batch
     private void Hidden(BatchContext ctx)
     {
         var c = ctx.Begin("zones.hidden-zone-draws-nothing");
-        Zone zone = MakeStockpile(new CellRect(20, 20, 4, 4));
+        Zone zone = MakeStockpile(Rect(20, 20, 4, 4));
         Section section = SectionOf(zone);
         OverlayProbe.Settings.fillPatterns = true;
         try
@@ -299,8 +303,10 @@ public sealed class BehaviourBatch : Batch
     {
         var c = ctx.Begin("zones.edge-edit-dirties-neighbour-section");
         int size = Section.Size;
-        // The last column of the second section, and the section to its right.
-        int edgeX = 2 * size - 1, z = size + 3;
+        // The last column of a section inside the cleared room, and the section to its right. The rows z - 1 to z + 4 sit
+        // inside one section row, so no edit dirties the section above or below instead of the one watched.
+        int edgeX = (origin.x + 10) / size * size + 2 * size - 1;
+        int z = (origin.z + 10 + size - 1) / size * size + 4;
         Section own = map.mapDrawer.SectionAt(new IntVec3(edgeX, 0, z));
         Section next = map.mapDrawer.SectionAt(new IntVec3(edgeX + 1, 0, z));
         Zone zone = MakeStockpile(new CellRect(edgeX - 3, z, 3, 3));
@@ -331,7 +337,7 @@ public sealed class BehaviourBatch : Batch
     {
         var c = ctx.Begin("zones.rounded-corners-swap-the-fill");
         if (zonesLayerType == null) { c.EnvironmentUnavailable("Verse.SectionLayer_Zones not found in this game"); return; }
-        Zone zone = MakeStockpile(new CellRect(20, 20, 4, 4));
+        Zone zone = MakeStockpile(Rect(20, 20, 4, 4));
         Section section = SectionOf(zone);
         try
         {
@@ -358,7 +364,7 @@ public sealed class BehaviourBatch : Batch
     private void Patterns(BatchContext ctx)
     {
         var c = ctx.Begin("patterns.follow-the-toggle-and-choice");
-        Zone zone = MakeGrowing(new CellRect(20, 20, 4, 4));
+        Zone zone = MakeGrowing(Rect(20, 20, 4, 4));
         Section section = SectionOf(zone);
         try
         {
@@ -389,12 +395,12 @@ public sealed class BehaviourBatch : Batch
     private void PatternKeys(BatchContext ctx)
     {
         var c = ctx.Begin("patterns.keys-and-fallbacks");
-        Zone stockpile = MakeStockpile(new CellRect(20, 20, 2, 2));
+        Zone stockpile = MakeStockpile(Rect(20, 20, 2, 2));
         var dump = new Zone_Stockpile(StorageSettingsPreset.DumpingStockpile, map.zoneManager);
         map.zoneManager.RegisterZone(dump);
         zones.Add(dump);
-        dump.AddCell(new IntVec3(25, 0, 20));
-        Zone growing = MakeGrowing(new CellRect(28, 20, 2, 2));
+        dump.AddCell(At(25, 20));
+        Zone growing = MakeGrowing(Rect(28, 20, 2, 2));
         try
         {
             c.Observe("stockpileKey", ZonePatterns.KeyFor(stockpile)).Observe("dumpingKey", ZonePatterns.KeyFor(dump)).Observe("growingKey", ZonePatterns.KeyFor(growing));
@@ -441,7 +447,7 @@ public sealed class BehaviourBatch : Batch
     private void OptOutScope(BatchContext ctx)
     {
         var c = ctx.Begin("optout.scope-keeps-vanilla");
-        List<IntVec3> cells = new CellRect(30, 30, 3, 2).Cells.ToList();
+        List<IntVec3> cells = Rect(30, 30, 3, 2).Cells.ToList();
         OverlayProbe.ClearCache();
         using (VanillaOverlayOptOut.Begin()) GenDraw.DrawFieldEdges(cells, Color.white, null, null, 2900);
         int inside = OverlayProbe.CachedMeshes;
@@ -493,8 +499,8 @@ public sealed class BehaviourBatch : Batch
     private void FallThrough(BatchContext ctx)
     {
         var c = ctx.Begin("overlays.vanilla-fall-through");
-        IntVec3 centre = new IntVec3(35, 0, 30);
-        List<IntVec3> cells = new CellRect(30, 30, 4, 3).Cells.ToList();
+        IntVec3 centre = At(35, 30);
+        List<IntVec3> cells = Rect(30, 30, 4, 3).Cells.ToList();
         (string what, Action draw, bool vanilla)[] calls =
         {
             ("a radius ring with a cell predicate", () => GenDraw.DrawRadiusRing(centre, 6.9f, Color.white, _ => true), false),
@@ -518,7 +524,7 @@ public sealed class BehaviourBatch : Batch
     private void SelectedZone(BatchContext ctx)
     {
         var c = ctx.Begin("zones.selected-zone-thin-line");
-        Zone zone = MakeStockpile(new CellRect(30, 30, 4, 3));
+        Zone zone = MakeStockpile(Rect(30, 30, 4, 3));
         try
         {
             Find.Selector.Select(zone, playSound: false, forceDesignatorDeselect: false);
@@ -546,7 +552,7 @@ public sealed class BehaviourBatch : Batch
     private void SelectedHighlight(BatchContext ctx)
     {
         var c = ctx.Begin("zones.selected-pattern-highlight");
-        Zone zone = MakeStockpile(new CellRect(30, 30, 4, 3));
+        Zone zone = MakeStockpile(Rect(30, 30, 4, 3));
         try
         {
             Find.Selector.Select(zone, playSound: false, forceDesignatorDeselect: false);
@@ -579,15 +585,15 @@ public sealed class BehaviourBatch : Batch
     {
         var c = ctx.Begin("labels.anchor-follows-edits");
         var anchorCell = AccessTools.MethodDelegate<Func<Zone, IntVec3>>(AccessTools.Method(typeof(FloorLabels), "AnchorCell"));
-        Zone zone = MakeStockpile(new CellRect(30, 30, 4, 3));
+        Zone zone = MakeStockpile(Rect(30, 30, 4, 3));
         IntVec3 first = anchorCell(zone);
-        IntVec3 above = new IntVec3(32, 0, 33);
+        IntVec3 above = At(32, 33);
         zone.AddCell(above);
         IntVec3 grown = anchorCell(zone);
         zone.RemoveCell(above);
         IntVec3 shrunk = anchorCell(zone);
         c.Observe("anchor", first).Observe("afterAdd", grown).Observe("afterRemove", shrunk);
-        c.Step(first == new IntVec3(30, 0, 32), "a rectangular zone's label sits in its top-left cell");
+        c.Step(first == At(30, 32), "a rectangular zone's label sits in its top-left cell");
         c.Step(grown == above, "adding a cell above the zone moves the label to it");
         c.Step(shrunk == first, "removing that cell moves the label back");
         Drop(zone);
@@ -620,12 +626,13 @@ public sealed class BehaviourBatch : Batch
         var c = ctx.Begin("overlays.pen-through-the-mod");
         ThingDef markerDef = Kit.DefOrNull("PenMarker"), fenceDef = Kit.DefOrNull("Fence");
         if (markerDef == null || fenceDef == null) { c.EnvironmentUnavailable("PenMarker or Fence def not found in this game"); yield break; }
-        var pen = new CellRect(26, 20, 10, 8);
+        var pen = Rect(26, 20, 10, 8);
         foreach (IntVec3 cell in pen.EdgeCells) TryPlace(ctx, fenceDef, cell);
         Thing marker = TryPlace(ctx, markerDef, new IntVec3(pen.minX + 2, 0, pen.minZ + 2));
         if (marker == null) { c.SetupFailed("the pen marker could not be placed"); yield break; }
         Find.CameraDriver.SetRootPosAndSize(pen.CenterVector3, 20f);
         yield return Wait.Ticks(30);
+        OverlayProbe.DismissPopups(ctx);
         OverlayProbe.ClearCache();
         yield return Wait.Frames(5);
         int unselected = OverlayProbe.UsedThisFrame(within: 4);
@@ -770,6 +777,9 @@ public sealed class BehaviourBatch : Batch
         foreach (Thing t in things) if (t != null && !t.Destroyed) t.Destroy();
         things.Clear();
     }
+
+    private CellRect Rect(int x, int z, int width, int height) => new CellRect(origin.x + x, origin.z + z, width, height);
+    private IntVec3 At(int x, int z) => new IntVec3(origin.x + x, 0, origin.z + z);
 
     private Section SectionOf(Zone zone) => map.mapDrawer.SectionAt(zone.Cells[0]);
 

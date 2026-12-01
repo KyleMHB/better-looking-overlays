@@ -93,14 +93,37 @@ internal static class OverlayProbe
                 removed++;
             }
         }
-        ctx.Setup($"Developer cleared {removed} thing(s) (plants, items, rock) from {rect}"); // not translated
+        // A cleared mountain leaves its roof, which then collapses into the scene as rubble.
+        int roofs = 0;
+        foreach (IntVec3 c in rect)
+        {
+            if (!c.Roofed(map)) continue;
+            map.roofGrid.SetRoof(c, null);
+            roofs++;
+        }
+        ctx.Setup($"Developer cleared {removed} thing(s) (plants, items, rock) and {roofs} roofed cell(s) from {rect}"); // not translated
         return rect;
+    }
+
+    // Closes dialogs another mod opened over the map, such as the Discoveries popup shown the first time a thing is spawned:
+    // they cover the screenshot and stop the selection's overlays from being drawn. The harness's and these batches' own
+    // windows stay.
+    public static void DismissPopups(BatchContext ctx)
+    {
+        var own = new[] { typeof(TestRunner).Assembly, typeof(OverlayProbe).Assembly };
+        var popups = Find.WindowStack.Windows
+            .Where(w => w.layer == WindowLayer.Dialog && !(w is ImmediateWindow) && !own.Contains(w.GetType().Assembly))
+            .ToList();
+        foreach (Window w in popups) w.Close(doCloseSound: false);
+        if (popups.Count > 0) ctx.Setup("Developer closed " + string.Join(", ", popups.Select(w => w.GetType().FullName))); // not translated
     }
 
     // Runs after the caller has set the scene: lets frames pass, then captures the screen. Names must be unique across the run.
     public static IEnumerable<Wait> Shoot(BatchContext ctx, string name, List<string> taken, int settleFrames = 12)
     {
+        DismissPopups(ctx);
         yield return Wait.Frames(settleFrames);
+        DismissPopups(ctx);
         string path = Path.Combine(RunDir(), "blo-" + name + ".png"); // not translated
         ScreenCapture.CaptureScreenshot(path);
         int i = 0;
