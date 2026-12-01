@@ -1,1 +1,1 @@
-0.1.1: Fixed Build Coverage Preview showing no coverage colours while this mod was loaded. The two mods now work together.
+0.1.2: Added support for Auto Mod Config (Continued), so modlist curators can ship this mod's settings. An example preset is in the mod's Extras folder.

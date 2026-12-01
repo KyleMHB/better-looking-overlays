@@ -6,6 +6,6 @@
   <ModlistConfigurator.ModlistPresetDef>
     <defName>BetterLookingOverlaysDefaults</defName>
     <presetLabel>Better Looking Overlays - Defaults</presetLabel>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
   </ModlistConfigurator.ModlistPresetDef>
 </Defs>
