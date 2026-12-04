@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Better Looking Overlays - AutoConfig preset</name>
-  <author>KyleMHB</author>
+  <author>kylosu</author>
   <packageId>kylemhb.betterlookingoverlays.autoconfig</packageId>
   <supportedVersions>
     <li>1.6</li>
