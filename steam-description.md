@@ -1,6 +1,6 @@
 See every zone on your map at a glance, each one outlined in its own colour.
 
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-vanilla-vs-ours.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-vanilla-vs-ours.gif[/img]
 
 Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly show up when the zone is selected. This mod gives each zone one clean border in its own colour and a glow that fades inward, so you can read your stockpiles, fields and dumps without clicking on them. It only changes how things look.
 
@@ -9,39 +9,39 @@ Vanilla draws zone edges as soft, blocky strips along each cell, and they mostly
 [b]Languages:[/b] English, 简体中文 (Simplified Chinese), Русский (Russian)
 
 [h2]Selected zone[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-selected-zone.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-selected-zone.gif[/img]
 The selected zone gets a lighter border with a bright glow, so you know which zone you're editing.
 
 [h2]Rings, previews and areas[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-radius-ring.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-radius-ring.png[/img]
 Turret and lamp ranges, placement previews, animal pens and room highlights get the same outline. Home, allowed, roof and clearing areas get borders too. Debug overlays stay as they are.
 
 [h2]Stronger fill[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-fill-strength.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-fill-strength.gif[/img]
 Raise the fill of zones, areas and other overlays up to 60% if vanilla's 9% is hard to make out.
 
 [h2]Fill patterns[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-patterns.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-patterns.gif[/img]
 Pick one of 11 patterns, such as stripes, dots, waves and bricks, for each zone and area type. Colour is then not the only way to tell zones apart, which helps with colour blindness or zone colours that look alike. Patterns are off until you turn them on.
 
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-highlight.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-highlight.gif[/img]
 You can also have the selected zone's pattern brighten with its border.
 
 [h2]Zone names on the floor[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-floor-labels.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-floor-labels.gif[/img]
 Each zone's name is written at its top-left cell and fades out as you zoom out. Off until you turn it on.
 
 [h2]Line styles and corners[/h2]
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-line-styles.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-line-styles.gif[/img]
 Draw zone and area borders solid, dashed, long dash or dotted.
 
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-rounded-corners.gif[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-rounded-corners.gif[/img]
 Rounded corners round the border, glow and fill together. Off until you turn them on. Any zone type can also keep the base game's look.
 
 [h2]Settings[/h2]
 The new look works as soon as the game loads. To change it, open Options > Mod Settings > Better Looking Overlays. The window has a live preview and a button that returns every option to the shipped look.
 
-[img]https://raw.githubusercontent.com/KyleMHB/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-settings.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/better-looking-overlays/refs/heads/main/docs/images/workshop/blo-settings.png[/img]
 
 [h2]Requirements and compatibility[/h2]
 [list]
@@ -63,4 +63,4 @@ Support me on Ko-fi, or ask about my mods on Discord.
 
 [url=https://ko-fi.com/I7L525WMJ6][img]https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white[/img][/url]
 [url=https://discord.gg/jSdyTbSYWQ][img]https://img.shields.io/badge/Discord-Join_the_server-5865F2?style=for-the-badge&logo=discord&logoColor=white[/img][/url]
-[url=https://github.com/KyleMHB/better-looking-overlays][img]https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white[/img][/url]
+[url=https://github.com/kylosu/better-looking-overlays][img]https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white[/img][/url]
