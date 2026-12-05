@@ -1,1 +1,1 @@
-0.1.5: Fixed range rings sometimes losing part of their outline after one was shown in the map's bottom-left corner, and the settings preview not updating when the selected zone's pattern option was toggled. Thanks to Spagles for both fixes.
+0.1.6: Zone names now have an On hover choice that names only the zone under the mouse, at any zoom. The zone names checkbox is now a dropdown with Off, Always and On hover, and a saved "on" setting carries over as Always.
