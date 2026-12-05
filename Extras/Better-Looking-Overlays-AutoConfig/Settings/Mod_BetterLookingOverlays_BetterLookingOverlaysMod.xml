@@ -12,7 +12,7 @@
          roundedCorners: true, false
          zoneFill, areaFill, overlayFill: fill strength of zones, of areas (home, allowed, roof and clearing) and of the other
            overlays (radius rings, placement previews, pens)
-         floorLabels: true, false (zone names written on the floor)
+         zoneNames: Off, Always, OnHover (zone names written on the floor; OnHover names only the zone under the mouse)
          fillPatterns: true, false
          highlightSelectedPattern: true, false (the selected zone's pattern brightens with its border)
          zonePatterns: a pattern per zone or area type, keyed by the type's full class name. A type left out keeps its
@@ -35,7 +35,7 @@
     <zoneFill>0.09</zoneFill>
     <areaFill>0.2</areaFill>
     <overlayFill>0.09</overlayFill>
-    <floorLabels>false</floorLabels>
+    <zoneNames>Off</zoneNames>
     <fillPatterns>false</fillPatterns>
     <highlightSelectedPattern>false</highlightSelectedPattern>
     <zonePatterns>

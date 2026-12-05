@@ -20,6 +20,13 @@ public static class FloorLabels
     // Keeps the text inside the anchor cell's top-left corner.
     public const float OffsetX = 2f;
     public const float OffsetY = 1f;
+    // Hover mode: clear of the cursor arrow when the anchor cannot be used.
+    private const float CursorOffsetX = 16f;
+    private const float CursorOffsetY = 12f;
+    private const float HoverFadeSeconds = 0.12f;
+
+    private static Zone hoveredZone;
+    private static float hoveredSince;
 
     private class Anchor
     {
@@ -45,13 +52,19 @@ public static class FloorLabels
 
     public static void Draw()
     {
-        if (!BetterLookingOverlaysMod.Settings.floorLabels || Event.current.type != EventType.Repaint)
+        ZoneNameMode mode = BetterLookingOverlaysMod.Settings.zoneNames;
+        if (mode == ZoneNameMode.Off || Event.current.type != EventType.Repaint)
         {
             return;
         }
         Map map = Find.CurrentMap;
         if (map == null || !OverlayDrawHandler.ShouldDrawZones || Find.ScreenshotModeHandler.Active)
         {
+            return;
+        }
+        if (mode == ZoneNameMode.OnHover)
+        {
+            DrawHovered(map);
             return;
         }
 
@@ -92,6 +105,54 @@ public static class FloorLabels
             GUI.color = color;
             Widgets.Label(rect, text);
         }
+    }
+
+    // One grid lookup under the mouse, so the cost does not grow with the number of zones. Hovering is a
+    // deliberate ask, so the zoom fade does not apply; a short fade-in softens crossing zone edges.
+    private static void DrawHovered(Map map)
+    {
+        Zone zone = null;
+        IntVec3 mouseCell = UI.MouseCell();
+        // Over a window or the bottom tabs the mouse is not pointing at the map.
+        if (!Mouse.IsInputBlockedNow && mouseCell.InBounds(map) && !map.fogGrid.IsFogged(mouseCell))
+        {
+            zone = map.zoneManager.ZoneAt(mouseCell);
+        }
+        if (zone == null || zone.Hidden || string.IsNullOrEmpty(zone.label))
+        {
+            hoveredZone = null;
+            return;
+        }
+        float now = Time.realtimeSinceStartup;
+        if (zone != hoveredZone)
+        {
+            hoveredZone = zone;
+            hoveredSince = now;
+        }
+        float alpha = Mathf.Clamp01((now - hoveredSince) / HoverFadeSeconds);
+        if (alpha < MinAlpha)
+        {
+            return;
+        }
+
+        using var textScope = new TextScope();
+        string text = zone.label;
+        float width = TextWidth(text);
+
+        // At the anchor as in Always mode, unless that is off screen or fogged: then beside the cursor.
+        IntVec3 cell = AnchorCell(zone);
+        Vector2 pos = new Vector3(cell.x, AltitudeLayer.MetaOverlays.AltitudeFor(), cell.z + 1f).MapToUIPosition();
+        Rect rect = new Rect(pos.x + OffsetX, pos.y + OffsetY, width, Text.LineHeight);
+        if (map.fogGrid.IsFogged(cell) || rect.xMin < 0f || rect.yMin < 0f || rect.xMax > UI.screenWidth || rect.yMax > UI.screenHeight)
+        {
+            Vector2 mouse = UI.MousePositionOnUIInverted;
+            rect = new Rect(mouse.x + CursorOffsetX, mouse.y + CursorOffsetY, width, Text.LineHeight);
+        }
+
+        Color color = LabelColor(zone.color);
+        color.a = alpha;
+        GUI.color = color;
+        Widgets.Label(rect, text);
     }
 
     // Label text style (tiny, top-left, no wrap) for the scope's lifetime; the caller's font, anchor, wrap and

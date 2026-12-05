@@ -209,8 +209,8 @@ public sealed class ShowcaseBatch : Batch
 
             // ----- Zone names on the floor, then the camera pulls out and they fade -----
             size = Close + 1f;
-            foreach (var w in Beat(ctx, "labels-off", 2.5, () => OverlayProbe.Settings.floorLabels = false)) yield return w;
-            foreach (var w in Beat(ctx, "labels-on", 3, () => OverlayProbe.Settings.floorLabels = true)) yield return w;
+            foreach (var w in Beat(ctx, "labels-off", 2.5, () => OverlayProbe.Settings.zoneNames = ZoneNameMode.Off)) yield return w;
+            foreach (var w in Beat(ctx, "labels-on", 3, () => OverlayProbe.Settings.zoneNames = ZoneNameMode.Always)) yield return w;
             Mark("labels-zoom");
             for (float s = size; s < 44f; s += 0.5f)
             {
@@ -220,7 +220,7 @@ public sealed class ShowcaseBatch : Batch
             // The pull-out takes a frame count, not a time, so its end gets a mark of its own for the cuts to end on.
             Mark("labels-zoomed");
             yield return Wait.Seconds(1.5);
-            OverlayProbe.Settings.floorLabels = false;
+            OverlayProbe.Settings.zoneNames = ZoneNameMode.Off;
             shown.Add("floor labels");
 
             // ----- Fill strength: the defaults, then stronger zone and area fills -----
@@ -256,7 +256,7 @@ public sealed class ShowcaseBatch : Batch
                 {
                     OverlayProbe.Settings.zoneFill = BetterLookingOverlaysSettings.DefaultZoneFill;
                     OverlayProbe.Settings.fillPatterns = true;
-                    OverlayProbe.Settings.floorLabels = true;
+                    OverlayProbe.Settings.zoneNames = ZoneNameMode.Always;
                     ZoneFill.Apply();
                     ZoneFill.RebuildZoneMeshes();
                 }),
@@ -266,7 +266,7 @@ public sealed class ShowcaseBatch : Batch
                 lineup.Add(("lineup-line-" + style.ToString().ToLowerInvariant(), () =>
                 {
                     OverlayProbe.Settings.fillPatterns = false;
-                    OverlayProbe.Settings.floorLabels = false;
+                    OverlayProbe.Settings.zoneNames = ZoneNameMode.Off;
                     OverlayProbe.Settings.lineStyle = style;
                     ZoneFill.RebuildZoneMeshes();
                 }));
@@ -301,7 +301,7 @@ public sealed class ShowcaseBatch : Batch
                 ("settings-dashed", () => { OverlayProbe.Settings.lineStyle = LineStyle.Dashed; ZoneFill.RebuildZoneMeshes(); }),
                 ("settings-rounded", () => { OverlayProbe.Settings.roundedCorners = true; ZoneFill.RebuildZoneMeshes(); }),
                 ("settings-patterns", () => { OverlayProbe.Settings.fillPatterns = true; ZoneFill.RebuildZoneMeshes(); }),
-                ("settings-labels", () => OverlayProbe.Settings.floorLabels = true),
+                ("settings-labels", () => OverlayProbe.Settings.zoneNames = ZoneNameMode.Always),
             };
             foreach (var (name, apply) in steps)
             {
@@ -363,7 +363,7 @@ public sealed class ShowcaseBatch : Batch
         var s = OverlayProbe.Settings;
         s.roundedCorners = false;
         s.fillPatterns = false;
-        s.floorLabels = false;
+        s.zoneNames = ZoneNameMode.Off;
         s.vanillaZoneTypes = ZoneKeys.ToList();
         ZoneFill.Apply();
         if (!VanillaOverlayOptOut.IsActive) optOut = VanillaOverlayOptOut.Begin();

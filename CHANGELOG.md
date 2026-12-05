@@ -2,6 +2,16 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Added
+
+- Added an On hover choice for zone names, which names only the zone under the mouse, at any zoom level. If the zone's top-left corner is off screen, the name appears next to the cursor instead.
+
+### Changed
+
+- Changed the zone names checkbox to a dropdown with Off, Always and On hover. A saved "on" setting carries over as Always.
+
 ## 0.1.5 (2026-12-05)
 
 ### Fixed

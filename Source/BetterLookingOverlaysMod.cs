@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 using Verse;
@@ -146,14 +147,30 @@ public class BetterLookingOverlaysMod : Mod
 
     private static void DoFloorLabelsRow(Listing_Standard listing)
     {
-        listing.CheckboxLabeled("BetterLookingOverlays_FloorLabels".Translate(), ref Settings.floorLabels,
-            "BetterLookingOverlays_FloorLabelsTip".Translate());
+        Rect row = listing.GetRect(28f);
+        Rect button = new Rect(row.xMax - ZoneNamesButtonWidth, row.y, ZoneNamesButtonWidth, row.height);
+        Widgets.Label(new Rect(row.x, row.y, row.width - ZoneNamesButtonWidth - 8f, row.height), "BetterLookingOverlays_FloorLabels".Translate());
+        TooltipHandler.TipRegion(row, "BetterLookingOverlays_FloorLabelsTip".Translate());
+        if (Widgets.ButtonText(button, ZoneNamesLabel(Settings.zoneNames)))
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            foreach (ZoneNameMode mode in System.Enum.GetValues(typeof(ZoneNameMode)))
+            {
+                ZoneNameMode chosen = mode;
+                options.Add(new FloatMenuOption(ZoneNamesLabel(chosen), () => Settings.zoneNames = chosen));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
         // Nothing is switched off automatically; the player decides.
         if (ModsConfig.IsActive("falconne.LabelsOnFloor"))
         {
             listing.Label("BetterLookingOverlays_FloorLabelsConflict".Translate());
         }
     }
+
+    private const float ZoneNamesButtonWidth = 140f;
+
+    private static string ZoneNamesLabel(ZoneNameMode mode) => ("BetterLookingOverlays_ZoneNames_" + mode).Translate();
 
     private static float FillSlider(Listing_Standard listing, string key, float value)
     {

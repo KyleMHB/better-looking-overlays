@@ -43,7 +43,7 @@
 	<BetterLookingOverlays_RoundedCorners>圆角</BetterLookingOverlays_RoundedCorners>
 	<BetterLookingOverlays_RoundedCornersTip>将区域和范围的外侧拐角画成圆角。辉光和填充会随边框一起变圆。</BetterLookingOverlays_RoundedCornersTip>
 	<BetterLookingOverlays_FloorLabels>在地面显示区域名称</BetterLookingOverlays_FloorLabels>
-	<BetterLookingOverlays_FloorLabelsTip>在每个区域左上角的格子上显示名称。缩小视图时，名称会逐渐淡出。</BetterLookingOverlays_FloorLabelsTip>
+	<BetterLookingOverlays_FloorLabelsTip>在区域左上角的格子上显示名称。始终：显示所有区域的名称，缩小视图时名称会逐渐淡出。悬停时：只显示鼠标下方区域的名称，不受缩放影响；若该区域左上角的格子不在屏幕内，名称会显示在光标旁。</BetterLookingOverlays_FloorLabelsTip>
 	<BetterLookingOverlays_FloorLabelsConflict>已加载 Labels on Floor，该模组也会显示区域名称。请关闭其中一项功能，避免名称重复显示。</BetterLookingOverlays_FloorLabelsConflict>
 	<BetterLookingOverlays_TdPackNote>已加载 TD Enhancement Pack，该模组也会修改区域边框。边框由本模组绘制，因此 TD Enhancement Pack 的区域边框选项在此不起作用。它的设置不会被修改。</BetterLookingOverlays_TdPackNote>
 	<BetterLookingOverlays_SectionOutline>边框</BetterLookingOverlays_SectionOutline>
@@ -53,4 +53,7 @@
 	<BetterLookingOverlays_PreviewDumping>垃圾储存区 1</BetterLookingOverlays_PreviewDumping>
 	<BetterLookingOverlays_PreviewStockpile>储存区 1</BetterLookingOverlays_PreviewStockpile>
 	<BetterLookingOverlays_PreviewSelected>储存区 2</BetterLookingOverlays_PreviewSelected>
+	<BetterLookingOverlays_ZoneNames_Off>关闭</BetterLookingOverlays_ZoneNames_Off>
+	<BetterLookingOverlays_ZoneNames_Always>始终</BetterLookingOverlays_ZoneNames_Always>
+	<BetterLookingOverlays_ZoneNames_OnHover>悬停时</BetterLookingOverlays_ZoneNames_OnHover>
 </LanguageData>

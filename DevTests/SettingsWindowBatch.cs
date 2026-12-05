@@ -83,7 +83,7 @@ public sealed class SettingsWindowBatch : Batch
         settings.lineStyle = LineStyle.Dashed;
         settings.roundedCorners = true;
         settings.fillPatterns = true;
-        settings.floorLabels = true;
+        settings.zoneNames = ZoneNameMode.Always;
         settings.zoneFill = 0.25f;
         foreach (var w in OverlayProbe.Shoot(ctx, "settings-window-changed", shots, 10)) yield return w;
         shows.Evidence("screenshots " + string.Join(", ", shots)); // not translated

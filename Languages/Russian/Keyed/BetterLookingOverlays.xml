@@ -43,7 +43,7 @@
 	<BetterLookingOverlays_RoundedCorners>Скруглённые углы</BetterLookingOverlays_RoundedCorners>
 	<BetterLookingOverlays_RoundedCornersTip>Скругляет внешние углы зон и областей. Свечение и заливка повторяют форму контура.</BetterLookingOverlays_RoundedCornersTip>
 	<BetterLookingOverlays_FloorLabels>Названия зон на земле</BetterLookingOverlays_FloorLabels>
-	<BetterLookingOverlays_FloorLabelsTip>Показывает название каждой зоны в её верхней левой клетке. При отдалении камеры названия постепенно исчезают.</BetterLookingOverlays_FloorLabelsTip>
+	<BetterLookingOverlays_FloorLabelsTip>Показывает название зоны в её верхней левой клетке. «Всегда»: названия видны у всех зон и постепенно исчезают при отдалении камеры. «При наведении»: название видно только у зоны под курсором, при любом масштабе; если верхняя левая клетка зоны за пределами экрана, название появляется рядом с курсором.</BetterLookingOverlays_FloorLabelsTip>
 	<BetterLookingOverlays_FloorLabelsConflict>Мод Labels on Floor тоже включён и показывает названия зон. Отключите показ названий в одном из модов, чтобы подписи не дублировались.</BetterLookingOverlays_FloorLabelsConflict>
 	<BetterLookingOverlays_TdPackNote>Мод TD Enhancement Pack тоже включён и меняет контуры зон. Better Looking Overlays рисует собственные контуры, поэтому параметры контуров из TD Enhancement Pack здесь не действуют. Настройки TD Enhancement Pack сохраняются.</BetterLookingOverlays_TdPackNote>
 	<BetterLookingOverlays_SectionOutline>Контур</BetterLookingOverlays_SectionOutline>
@@ -53,4 +53,7 @@
 	<BetterLookingOverlays_PreviewDumping>Свалка 1</BetterLookingOverlays_PreviewDumping>
 	<BetterLookingOverlays_PreviewStockpile>Склад 1</BetterLookingOverlays_PreviewStockpile>
 	<BetterLookingOverlays_PreviewSelected>Склад 2</BetterLookingOverlays_PreviewSelected>
+	<BetterLookingOverlays_ZoneNames_Off>Выкл.</BetterLookingOverlays_ZoneNames_Off>
+	<BetterLookingOverlays_ZoneNames_Always>Всегда</BetterLookingOverlays_ZoneNames_Always>
+	<BetterLookingOverlays_ZoneNames_OnHover>При наведении</BetterLookingOverlays_ZoneNames_OnHover>
 </LanguageData>

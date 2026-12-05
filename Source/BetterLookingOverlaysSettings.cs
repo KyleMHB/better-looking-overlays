@@ -12,6 +12,14 @@ public enum LineStyle
     Dotted,
 }
 
+// When zone names are drawn. Saved by name, so keep the names.
+public enum ZoneNameMode
+{
+    Off,
+    Always,
+    OnHover,
+}
+
 // Global settings, saved by the game's mod settings file. Each option joins as one field and one Scribe line.
 // Fills are stored as 0..1 alpha. Scribe omits a value equal to its default, so the defaults here
 // must stay what they were when the file was written.
@@ -30,7 +38,7 @@ public class BetterLookingOverlaysSettings : ModSettings
 
     public LineStyle lineStyle = LineStyle.Solid;
     // Zone names drawn at each zone's top-left cell; off until the player asks.
-    public bool floorLabels;
+    public ZoneNameMode zoneNames = ZoneNameMode.Off;
 
     // Rounds the convex corners of zones and areas (border, glow and fill); off until the player asks.
     public bool roundedCorners;
@@ -54,7 +62,7 @@ public class BetterLookingOverlaysSettings : ModSettings
         roundedCorners = false;
         fillPatterns = false;
         highlightSelectedPattern = false;
-        floorLabels = false;
+        zoneNames = ZoneNameMode.Off;
         zonePatterns = new Dictionary<string, string>();
         vanillaZoneTypes = new List<string>();
     }
@@ -63,7 +71,18 @@ public class BetterLookingOverlaysSettings : ModSettings
     {
         base.ExposeData();
         Scribe_Values.Look(ref roundedCorners, "roundedCorners", false);
-        Scribe_Values.Look(ref floorLabels, "floorLabels", false);
+        Scribe_Values.Look(ref zoneNames, "zoneNames", ZoneNameMode.Off);
+        // Up to 0.1.5 this was a checkbox saved as floorLabels. It is read once and never written again,
+        // so choosing Off later is not undone by the old key.
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            bool legacyFloorLabels = false;
+            Scribe_Values.Look(ref legacyFloorLabels, "floorLabels", false);
+            if (legacyFloorLabels && zoneNames == ZoneNameMode.Off)
+            {
+                zoneNames = ZoneNameMode.Always;
+            }
+        }
         Scribe_Values.Look(ref fillPatterns, "fillPatterns", false);
         Scribe_Values.Look(ref highlightSelectedPattern, "highlightSelectedPattern", false);
         Scribe_Collections.Look(ref zonePatterns, "zonePatterns", LookMode.Value, LookMode.Value);

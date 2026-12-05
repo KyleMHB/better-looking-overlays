@@ -449,18 +449,24 @@ public static class SettingsPreview
     // Zone names over the picture, in the same style as on the map. Toggling them needs no re-render.
     private static void DoLabels(Vector2 size)
     {
-        if (!BetterLookingOverlaysMod.Settings.floorLabels)
+        ZoneNameMode mode = BetterLookingOverlaysMod.Settings.zoneNames;
+        if (mode == ZoneNameMode.Off)
         {
             return;
         }
         float cellPx = CellPixels(size);
         float minX = SceneWidth / 2f - size.x / cellPx / 2f;
         float topZ = SceneHeight / 2f + size.y / cellPx / 2f;
+        // On hover, only the zone under the mouse is named, as on the map. Inside the group the mouse is local.
+        Vector2 mouse = Event.current.mousePosition;
+        int mouseX = Mathf.FloorToInt(mouse.x / cellPx + minX);
+        int mouseZ = Mathf.FloorToInt(topZ - mouse.y / cellPx);
+        bool mouseInside = mouse.x >= 0f && mouse.y >= 0f && mouse.x < size.x && mouse.y < size.y;
 
         using var textScope = new FloorLabels.TextScope();
         foreach (Item item in scene)
         {
-            if (item.labelKey == null)
+            if (item.labelKey == null || (mode == ZoneNameMode.OnHover && !(mouseInside && item.shape.Inside(mouseX, mouseZ))))
             {
                 continue;
             }

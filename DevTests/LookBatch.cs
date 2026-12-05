@@ -112,11 +112,11 @@ public sealed class LookBatch : Batch
             shots = new List<string>();
             Row(room.minX + 2, room.minZ + 20, null);
             Look(room.minX, room.minZ + 9, 36, 20, 12f);
-            OverlayProbe.Settings.floorLabels = true;
+            OverlayProbe.Settings.zoneNames = ZoneNameMode.Always;
             foreach (var w in OverlayProbe.Shoot(ctx, "floor-labels-near", shots)) yield return w;
             Look(room.minX, room.minZ + 9, 36, 20, 45f);
             foreach (var w in OverlayProbe.Shoot(ctx, "floor-labels-far", shots)) yield return w;
-            OverlayProbe.Settings.floorLabels = false;
+            OverlayProbe.Settings.zoneNames = ZoneNameMode.Off;
             Finish(ctx, "look.floor-labels", shots, 2, "zone names at each zone's top-left cell at full strength, then faded out at a far zoom");
 
             // ---- areas: home and an allowed area, drawn through the Area.AreaUpdate patch --------------------------------

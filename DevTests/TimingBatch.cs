@@ -138,7 +138,7 @@ public sealed class TimingBatch : Batch
             }
             bool showZones = Find.PlaySettings.showZones;
             Find.PlaySettings.showZones = true;
-            settings.floorLabels = true;
+            settings.zoneNames = ZoneNameMode.Always;
             Find.CameraDriver.SetRootPosAndSize(new Vector3(rect.minX + 26f, 0f, rect.minZ + 16f), 18f);
             var harmony = new Harmony("kylemhb.betterlookingoverlays.devtests.timing");
             labelMs = 0; labelCalls = 0;
@@ -153,7 +153,7 @@ public sealed class TimingBatch : Batch
             finally
             {
                 harmony.UnpatchAll(harmony.Id);
-                settings.floorLabels = false;
+                settings.zoneNames = ZoneNameMode.Off;
                 Find.PlaySettings.showZones = showZones;
             }
             double perFrame = labelCalls > 0 ? labelMs / labelCalls : double.NaN;

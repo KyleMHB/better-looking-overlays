@@ -43,7 +43,10 @@
   <BetterLookingOverlays_RoundedCorners>Rounded corners</BetterLookingOverlays_RoundedCorners>
   <BetterLookingOverlays_RoundedCornersTip>Rounds the outer corners of zones and areas. The glow and fill round with the border.</BetterLookingOverlays_RoundedCornersTip>
   <BetterLookingOverlays_FloorLabels>Zone names on the floor</BetterLookingOverlays_FloorLabels>
-  <BetterLookingOverlays_FloorLabelsTip>Draws each zone's name at its top-left cell. The names fade out as you zoom out.</BetterLookingOverlays_FloorLabelsTip>
+  <BetterLookingOverlays_FloorLabelsTip>Draws each zone's name at its top-left cell. Always: every zone is named, and the names fade out as you zoom out. On hover: only the zone under the mouse is named, at any zoom, and beside the cursor when its top-left cell is off screen.</BetterLookingOverlays_FloorLabelsTip>
+  <BetterLookingOverlays_ZoneNames_Off>Off</BetterLookingOverlays_ZoneNames_Off>
+  <BetterLookingOverlays_ZoneNames_Always>Always</BetterLookingOverlays_ZoneNames_Always>
+  <BetterLookingOverlays_ZoneNames_OnHover>On hover</BetterLookingOverlays_ZoneNames_OnHover>
   <BetterLookingOverlays_FloorLabelsConflict>Labels on Floor is also loaded and draws its own zone names. Turn off one of the two to avoid doubled labels.</BetterLookingOverlays_FloorLabelsConflict>
   <BetterLookingOverlays_TdPackNote>TD Enhancement Pack is loaded and also changes zone borders. This mod's borders take over, so its zone border options have no effect here. Nothing in its settings is changed.</BetterLookingOverlays_TdPackNote>
   <BetterLookingOverlays_SectionOutline>Outline</BetterLookingOverlays_SectionOutline>

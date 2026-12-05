@@ -174,7 +174,7 @@ public sealed class BehaviourBatch : Batch
             File.WriteAllText(path, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<SettingsBlock><ModSettings><floorLabels>True</floorLabels></ModSettings></SettingsBlock>\n"); // not translated
             BetterLookingOverlaysSettings loaded = Load(path);
             c.Observe("zonePatterns", loaded?.zonePatterns == null ? "null" : loaded.zonePatterns.Count.ToString());
-            c.Step(loaded != null && loaded.floorLabels, "an old file with only floorLabels loads, and floorLabels comes back on");
+            c.Step(loaded != null && loaded.zoneNames == ZoneNameMode.Always, "an old file with only floorLabels loads, and zone names come back as Always");
             c.Step(loaded?.zonePatterns != null && loaded.zonePatterns.Count == 0, "its missing zone patterns load as an empty choice list, not null");
             ZonePatterns.SetPattern(ZonePatterns.GrowingKey, FillPattern.None); // the live path also copes with a choice being written
             c.Step(ZonePatterns.PatternFor(ZonePatterns.GrowingKey) == FillPattern.None, "a choice can be written after that load");
@@ -697,7 +697,7 @@ public sealed class BehaviourBatch : Batch
 
     private static BetterLookingOverlaysSettings NonDefault() => new BetterLookingOverlaysSettings
     {
-        zoneFill = 0.31f, overlayFill = 0.42f, areaFill = 0.53f, lineStyle = LineStyle.Dotted, floorLabels = true,
+        zoneFill = 0.31f, overlayFill = 0.42f, areaFill = 0.53f, lineStyle = LineStyle.Dotted, zoneNames = ZoneNameMode.Always,
         roundedCorners = true, fillPatterns = true, highlightSelectedPattern = true,
         zonePatterns = new Dictionary<string, string> { { ZonePatterns.StockpileKey, nameof(FillPattern.Waves) } },
     };
@@ -708,7 +708,7 @@ public sealed class BehaviourBatch : Batch
         if (!Mathf.Approximately(a.overlayFill, b.overlayFill)) yield return "overlayFill";
         if (!Mathf.Approximately(a.areaFill, b.areaFill)) yield return "areaFill";
         if (a.lineStyle != b.lineStyle) yield return "lineStyle";
-        if (a.floorLabels != b.floorLabels) yield return "floorLabels";
+        if (a.zoneNames != b.zoneNames) yield return "zoneNames";
         if (a.roundedCorners != b.roundedCorners) yield return "roundedCorners";
         if (a.fillPatterns != b.fillPatterns) yield return "fillPatterns";
         if (a.highlightSelectedPattern != b.highlightSelectedPattern) yield return "highlightSelectedPattern";
