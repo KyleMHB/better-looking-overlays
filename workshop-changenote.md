@@ -1,1 +1,1 @@
-0.1.4: Fixed an allowed area not showing, or flickering, while the mouse is over it in the schedule tab, a pawn's area selector or the expand and clear area menus.
+0.1.5: Fixed range rings sometimes losing part of their outline after one was shown in the map's bottom-left corner, and the settings preview not updating when the selected zone's pattern option was toggled. Thanks to Spagles for both fixes.

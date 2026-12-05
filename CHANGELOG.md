@@ -2,6 +2,13 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 0.1.5 (2026-12-05)
+
+### Fixed
+
+- Fixed range rings of one size sometimes losing part of their outline after a ring of that size was shown in the map's bottom-left corner. Thanks to Spagles.
+- Fixed the settings preview not updating when the option to brighten the selected zone's pattern was turned on or off. Thanks to Spagles.
+
 ## 0.1.4 (2026-12-01)
 
 ### Fixed
